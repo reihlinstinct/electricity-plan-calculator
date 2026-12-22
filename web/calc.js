@@ -116,15 +116,21 @@ export function taozRate(when, taoz) {
 export function planApplies(plan, when) {
   const w = plan.window;
   if (!w) return true;
-  const day = when.getDay();
-  if (w.days === 'sun-thu' && !(day >= 0 && day <= 4)) return false;
-  if (w.days === 'fri-sat' && !(day === 5 || day === 6)) return false;
+  const excluded = TARIFFS.supplier_holiday_calendars?.[plan.holiday_calendar] || [];
+  if (excluded.length && excluded.includes(dateKey(when))) return false;
   const [sh, sm] = w.start.split(':').map(Number);
   const [eh, em] = w.end.split(':').map(Number);
   const start = sh * 60 + sm, end = eh * 60 + em, mins = when.getHours() * 60 + when.getMinutes();
-  if (start === end) return true; // all day
-  if (start < end) return mins >= start && mins < end;
-  return mins >= start || mins < end; // overnight window
+  const day = when.getDay();
+  if (w.days === 'fri-sat') return (day === 5 && mins >= start) || (day === 6 && mins < end);
+  const duration = (end - start + 1440) % 1440 || 1440;
+  const offset = (mins - start + 1440) % 1440;
+  const usesPreviousDay = mins < start;
+  const startDay = usesPreviousDay ? (day + 6) % 7 : day;
+  if (offset >= duration || (w.days === 'sun-thu' && startDay > 4)) return false;
+  if (!usesPreviousDay || !excluded.length) return true;
+  const openingDay = new Date(when.getFullYear(), when.getMonth(), when.getDate() - 1);
+  return !excluded.includes(dateKey(openingDay));
 }
 
 export function rankPlans(intervals, opts = {}) {
@@ -143,15 +149,23 @@ export function rankPlans(intervals, opts = {}) {
   const taozAnnual = ann(taozEnergy) + taozFixed;
   out.push({ label: t('plan.taoz_label'), kind: 'taoz', annual: taozAnnual, saving: flatAnnual - taozAnnual });
   for (const p of TARIFFS.supplier_plans) {
+    const label = `${p.supplier} - ${p.plan}`;
+    if (p.current_only && label !== opts.currentLabel) continue;
     if (p.meter === 'smart' && opts.smartMeter === false) continue;
     if (p.requires_gas_customer && opts.gasCustomer !== true) continue;
     if (p.requires_hot_customer && opts.hotCustomer !== true) continue;
     const cost = intervals.reduce((s, i) => s + i.kwh * flat * (planApplies(p, i.start) ? 1 - p.discount : 1), 0);
-    const annual = ann(cost) + iecFixed;
-    out.push({ label: `${p.supplier} - ${p.plan}`, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
+    const annual = ann(cost) + iecFixed + (p.extra_fee_monthly_incl_vat || 0) * 12;
+    out.push({ label, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
   }
   out.sort((a, b) => a.annual - b.annual);
   return out;
+}
+
+// Do not call a more expensive supplier "cheapest" just because it has a link.
+export function cheapestSupplierSignup(ranked) {
+  const cheapest = ranked.find(p => p.kind === 'supplier' && !p.plan.current_only);
+  return cheapest?.plan.signup_verified && cheapest.plan.signup_url?.startsWith('https://') ? cheapest : null;
 }
 
 // --- insights (descriptive, CSV-only; appliances are probabilistic load signatures) ---

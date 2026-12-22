@@ -39,9 +39,9 @@ def test_full_day_window_all_days():
 def test_catalog_loads():
     cat = load_catalog()
     assert cat.flat_rate == 0.6352
-    assert len(cat.plans) == 20
+    assert len(cat.plans) == 24
     assert all(p.source.startswith("http") and p.verified for p in cat.plans)
-    assert cat.retrieved == "2026-11-02"
+    assert cat.retrieved == "2026-12-22"
 
 
 def test_taoz_rates():
@@ -99,7 +99,47 @@ def test_signup_urls_present_and_https():
     raw = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     plans = raw["supplier_plans"]
     assert plans, "supplier plan catalog is empty"
-    missing = [p["plan"] for p in plans if not p.get("signup_url", "").startswith("https://")]
-    assert not missing, f"plans without an https signup_url: {missing}"
-    unverified = [p["plan"] for p in plans if not p.get("signup_verified")]
-    assert not unverified, f"plans without a signup_verified date: {unverified}"
+    for plan in plans:
+        if plan.get("signup_url"):
+            assert plan["signup_url"].startswith("https://")
+            assert plan.get("signup_verified")
+        else:
+            assert plan.get("current_only") or plan["supplier"] == "HOT energy"
+            assert not plan.get("signup_verified")
+
+
+def test_catalog_continuous_weekends_and_overnight_start_day():
+    cat = load_catalog()
+    weekend = [p for p in cat.plans if p.window and p.window.days == "fri-sat"]
+    assert sorted(p.discount for p in weekend) == [0.25, 0.26]
+    for plan in weekend:
+        for y, m, d, h, minute, expected in [
+            (2026, 12, 25, 11, 59, False),
+            (2026, 12, 25, 12, 0, True),
+            (2026, 12, 25, 23, 59, True),
+            (2026, 12, 26, 0, 0, True),
+            (2026, 12, 26, 17, 59, True),
+            (2026, 12, 26, 18, 0, False),
+            (2026, 12, 27, 0, 0, False),
+        ]:
+            assert plan.applies(datetime(y, m, d, h, minute)) is expected
+    night = next(p for p in cat.plans if p.supplier == "ELECTRA POWER" and p.window and p.window.start == 1380)
+    assert night.applies(datetime(2026, 12, 25, 5))  # spillover from Thursday
+    assert not night.applies(datetime(2026, 12, 27, 5))  # no spillover from Saturday
+
+
+def test_catalog_uses_bezeq_specific_holidays_and_cellcom_current_hours():
+    cat = load_catalog()
+    day = next(p for p in cat.plans if p.supplier == "בזק energy" and p.discount == 0.15)
+    night = next(p for p in cat.plans if p.supplier == "בזק energy" and p.discount == 0.20)
+    assert not day.applies(datetime(2026, 4, 21, 8))  # Independence Day eve
+    assert not day.applies(datetime(2026, 4, 22, 8))
+    assert day.applies(datetime(2026, 4, 23, 8))
+    assert not night.applies(datetime(2026, 4, 22, 5))
+    assert night.applies(datetime(2026, 4, 24, 5))
+    assert not night.applies(datetime(2026, 4, 2, 23))  # Passover opening date
+    assert not night.applies(datetime(2026, 4, 3, 5))  # Tail of the excluded opening night
+    family = next(p for p in cat.plans if p.plan == "Family Plus")
+    assert family.discount == 0.12
+    assert family.applies(datetime(2026, 12, 26, 14))
+    assert not family.applies(datetime(2026, 12, 26, 20))

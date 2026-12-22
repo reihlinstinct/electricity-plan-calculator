@@ -18,7 +18,7 @@ def _plans_by_supplier(cat, name):
 
 def test_gas_only_plan_filtered():
     cat = load_catalog()
-    amisragas = _plans_by_supplier(cat, "אמישראגז")
+    amisragas = [p for p in _plans_by_supplier(cat, "אמישראגז") if p.requires_gas_customer]
     assert amisragas
     assert all(not plan_available(p, Customer(gas_customer=False)) for p in amisragas)
     assert all(plan_available(p, Customer(gas_customer=True)) for p in amisragas)
@@ -38,15 +38,16 @@ def test_rank_plans_filters_and_reports_excluded():
     customer = Customer(smart_meter=False, gas_customer=False, hot_customer=False)
     ranked = rank_plans(intervals, cat, days=1, customer=customer)
     excluded = unavailable_plans(cat, customer)
-    assert len(ranked) + len(excluded) == 22
+    assert len(ranked) + len(excluded) == 25
     labels = [c.label for c in ranked]
-    assert not any("אמישראגז" in lbl for lbl in labels)
+    assert "אמישראגז חשמל - אמישראגז חשמל" not in labels
+    assert "אמישראגז חשמל - הנחה קבועה בסיסית" in labels
 
 
 def test_default_customer_excludes_conditional_plans_by_default():
     cat = load_catalog()
     ranked = rank_plans(_intervals(), cat, days=1)
-    assert len(ranked) == 20
+    assert len(ranked) == 23
     excluded = unavailable_plans(cat, Customer())
     assert len(excluded) == 2
 
@@ -64,9 +65,10 @@ def test_default_customer_excludes_conditional_plans():
     cat = load_catalog()
     ranked = rank_plans(_intervals(), cat, days=1, customer=Customer())
     labels = [p.label for p in ranked]
-    assert not any("אמישראגז" in lbl for lbl in labels)
+    assert "אמישראגז חשמל - אמישראגז חשמל" not in labels
+    assert "אמישראגז חשמל - הנחה קבועה בסיסית" in labels
     assert "HOT energy - חוסכים קבוע" not in labels  # other HOT energy plans need no membership
     excluded = unavailable_plans(cat, Customer())
     assert any("אמישראגז" in p.label for p in excluded)
     assert any(p.label == "HOT energy - חוסכים קבוע" for p in excluded)
-    assert len(ranked) + len(excluded) == 22
+    assert len(ranked) + len(excluded) == 25

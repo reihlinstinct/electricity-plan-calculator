@@ -90,20 +90,29 @@ def test_rank_plans_matches_cli():
     text = result["content"][0]["text"]
     assert text in cli_out  # same engine, same ranking
     ranked = [ln for ln in text.splitlines() if " | " in ln]
-    assert not any("אמישראגז" in ln for ln in ranked)  # conditional plans off by default
+    assert not any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked)  # conditional plans off by default
 
 
 def test_rank_plans_opt_in_flags():
     result = call_tool("rank_plans", {"path": str(SAMPLE), "gas": True})
     text = result["content"][0]["text"]
     ranked = [ln for ln in text.splitlines() if " | " in ln]
-    assert any("אמישראגז" in ln for ln in ranked)
+    assert any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked)
 
 
 def test_rank_plans_bad_current_plan():
     result = call_tool("rank_plans", {"path": str(SAMPLE), "current_plan": "no-such-plan"})
     assert result["isError"] is True
     assert "current_plan" in result["content"][0]["text"]
+
+
+def test_mcp_legacy_requires_exact_current_label():
+    label = "סלקום אנרג׳י - חסכון למשפחות"
+    partial = call_tool("rank_plans", {"path": str(SAMPLE), "current_plan": "חסכון למשפחות"})
+    assert partial["isError"] is True
+    exact = call_tool("rank_plans", {"path": str(SAMPLE), "current_plan": label})
+    assert exact["isError"] is False
+    assert f"המסלול הנוכחי: {label}" in exact["content"][0]["text"]
 
 
 def test_explain_insights():
