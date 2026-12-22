@@ -1,5 +1,5 @@
 import { TARIFFS } from './tariffs-data.js';
-import { parseCsv, summarize, rankPlans, buildInsights } from './calc.js';
+import { parseCsv, summarize, rankPlans, buildInsights, validateCustomPlan, customPlanLabel } from './calc.js';
 import { t, applyI18n, amountLocale } from './i18n.js';
 import { buildXlsx, pngFromCanvas, downloadXlsx } from './xlsx.js';
 
@@ -34,6 +34,9 @@ $('csv').addEventListener('change', () => { $('go').disabled = !$('csv').files.l
 let lastIntervals = null;
 let lastRanked = null;
 let lastErrorNoRows = false;
+let customPlan = null;
+let customError = null;
+const customValue = ':custom-plan';
 
 // (re)populate the current-plan select in the active language, keeping the
 // chosen plan (by position - labels change with the language)
@@ -46,7 +49,11 @@ function populatePlanSelect() {
   sel.replaceChildren();
   if (placeholder) sel.appendChild(placeholder);
   for (const l of labels) { const o = document.createElement('option'); o.value = l; o.textContent = l; sel.appendChild(o); }
-  sel.selectedIndex = idx >= 0 ? idx : 0;
+  if (customPlan) {
+    const o = document.createElement('option');
+    o.value = customValue; o.textContent = customPlanLabel(customPlan); sel.appendChild(o);
+  }
+  sel.selectedIndex = idx >= 0 && idx < sel.children.length ? idx : 0;
 }
 populatePlanSelect();
 
@@ -115,9 +122,11 @@ function renderAnalysis(intervals) {
       gasCustomer: $('gasCustomer').checked,
       hotCustomer: $('hotCustomer').checked,
     };
-    const ranked = rankPlans(intervals, opts);
-    const currentLabel = $('currentPlan').value || null;
-    const current = currentLabel ? ranked.find(p => p.label === currentLabel) : null;
+    const ranked = rankPlans(intervals, { ...opts, customPlan });
+    const selection = $('currentPlan').value;
+    const current = selection === customValue ? ranked.find(p => p.kind === 'custom')
+      : selection ? ranked.find(p => p.kind !== 'custom' && p.label === selection) : null;
+    const currentLabel = current?.label ?? null;
 
     $('plansCard').style.display = '';
     plansChart($('chPlans'), ranked.slice(0, 14), currentLabel);
@@ -130,10 +139,10 @@ function renderAnalysis(intervals) {
     ranked.forEach((p, i) => {
       const row = tbl.insertRow();
       if (i === 0) row.className = 'best';
-      if (p.label === currentLabel) row.className += ' current';
+      if (p === current) row.className += ' current';
       row.insertCell().textContent = String(i + 1);
       row.insertCell().textContent =
-        p.label + (i === 0 ? t('app.best_marker') : '') + (p.label === currentLabel ? t('app.current_marker') : '');
+        p.label + (i === 0 ? t('app.best_marker') : '') + (p === current ? t('app.current_marker') : '');
       row.insertCell().textContent = nis(p.annual);
       row.insertCell().textContent = nis(p.saving);
     });
@@ -279,6 +288,42 @@ function renderAnalysis(intervals) {
     renderEfficiency();
 }
 
+function renderCustomControls() {
+  const mode = $('customMode').value === 'discount' ? 'discount' : 'rate';
+  $('customAmountLabel').textContent = t('custom.' + mode);
+  $('customStartField').hidden = $('customEndField').hidden = $('customOutsideField').hidden = $('customDays').value === 'always';
+  $('customRemove').hidden = !customPlan;
+  $('customStatus').textContent = customError ? t('custom.error_' + customError)
+    : customPlan ? t('custom.applied', { name: customPlan.name }) : '';
+}
+$('customMode').addEventListener('change', () => { $('customAmount').value = ''; renderCustomControls(); });
+$('customDays').addEventListener('change', renderCustomControls);
+$('customUse').addEventListener('click', () => {
+  const next = validateCustomPlan({ name: $('customName').value, mode: $('customMode').value,
+    amount: $('customAmount').value, fixed: $('customFixed').value, days: $('customDays').value,
+    start: $('customStart').value, end: $('customEnd').value, outside: $('customOutside').value });
+  customError = next.error ?? null;
+  if (customError) {
+    renderCustomControls();
+    $({ name: 'customName', amount: 'customAmount', fixed: 'customFixed', window: 'customStart', outside: 'customOutside' }[customError]).focus();
+    return;
+  }
+  customPlan = next;
+  populatePlanSelect();
+  renderCustomControls();
+  if (lastIntervals) renderAnalysis(lastIntervals);
+});
+$('customRemove').addEventListener('click', () => {
+  customPlan = customError = null;
+  for (const id of ['customName', 'customAmount', 'customFixed', 'customStart', 'customEnd', 'customOutside']) $(id).value = '';
+  $('customMode').value = 'rate'; $('customDays').value = 'always';
+  populatePlanSelect();
+  renderCustomControls();
+  $('customUse').focus();
+  if (lastIntervals) renderAnalysis(lastIntervals);
+});
+$('currentPlan').addEventListener('change', () => { if (lastIntervals) renderAnalysis(lastIntervals); });
+
 $('exportPdf').addEventListener('click', () => window.print());
 
 $('exportXlsx').addEventListener('click', () => {
@@ -338,6 +383,7 @@ $('go').addEventListener('click', async () => {
 // the static markup; this event covers the rest.
 document.addEventListener('iec:langchange', () => {
   populatePlanSelect();
+  renderCustomControls();
   showFileName();
   if (lastIntervals) renderAnalysis(lastIntervals);
   else if (lastErrorNoRows) $('err').textContent = t('calc.err_no_rows');

@@ -47,6 +47,12 @@
   .opts { display:flex; flex-wrap:wrap; gap:1rem; }
   .opts label { min-width:0; }
   .opts select { width:100%; }
+  #customPlanBuilder summary { cursor:pointer; font-weight:600; }
+  #customPlanBuilder .opts { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap:.55rem 1rem; }
+  #customPlanBuilder label[hidden] { display:none; }
+  #customPlanBuilder label > span { display:block; margin-block-end:.2rem; }
+  #customPlanBuilder input { width:100%; box-sizing:border-box; }
+  .custom-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
   h2 { font-size:1.05rem; margin:.2rem 0 .6rem; }
   .visually-hidden { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .dropzone { display:flex; flex-direction:column; align-items:center; gap:.35rem; text-align:center;
@@ -93,6 +99,24 @@
       </details>
       <label><span data-i18n="ui.current_plan">המסלול הנוכחי שלי:</span> <select id="currentPlan"><option value="">-</option></select></label>
     </div>
+    <details id="customPlanBuilder">
+      <summary data-i18n="custom.title"></summary>
+      <p class="muted" id="customExplanation" data-i18n="custom.terms"></p>
+      <div class="opts" aria-describedby="customExplanation">
+        <label><span data-i18n="custom.name"></span><input id="customName" type="text" maxlength="80" dir="auto"></label>
+        <label><span data-i18n="custom.mode"></span>
+          <select id="customMode"><option value="rate" data-i18n="custom.rate"></option><option value="discount" data-i18n="custom.discount"></option></select></label>
+        <label><span id="customAmountLabel" data-i18n="custom.rate"></span><input id="customAmount" type="text" inputmode="decimal" maxlength="14"></label>
+        <label><span data-i18n="custom.fixed"></span><input id="customFixed" type="text" inputmode="decimal" maxlength="14"></label>
+        <label><span data-i18n="custom.days"></span><select id="customDays"><option value="always" data-i18n="custom.always"></option><option value="all" data-i18n="custom.every_day"></option><option value="sun-thu" data-i18n="custom.sun_thu"></option><option value="fri-sat" data-i18n="custom.fri_sat"></option></select></label>
+        <label id="customStartField" hidden><span data-i18n="custom.start"></span> <input id="customStart" type="time"></label>
+        <label id="customEndField" hidden><span data-i18n="custom.end"></span> <input id="customEnd" type="time"></label>
+        <label id="customOutsideField" hidden><span data-i18n="custom.outside"></span><input id="customOutside" type="text" inputmode="decimal" maxlength="14"></label>
+      </div>
+      <p class="custom-actions"><button type="button" id="customUse" data-i18n="custom.use"></button>
+        <button type="button" id="customRemove" data-i18n="custom.remove" hidden></button></p>
+      <p class="muted" id="customStatus" role="status"></p>
+    </details>
     <p><button id="go" disabled data-i18n="ui.compute">חשב</button> <span id="status" class="muted"></span></p>
     <div class="err" id="err"></div>
   </div>

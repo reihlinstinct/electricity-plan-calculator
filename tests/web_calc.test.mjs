@@ -3,8 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { intervalHours, parseCsv, summarize, rankPlans, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
+import { intervalHours, parseCsv, summarize, rankPlans, validateCustomPlan, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
 import { I18N } from '../web/i18n-data.js';
+import { TARIFFS } from '../web/tariffs-data.js';
 import { defaultLang } from '../web/i18n.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,6 +38,34 @@ check('sorted ascending', ranked.every((p, i) => i === 0 || ranked[i - 1].annual
 check('taoz annual = 3185', Math.round(ranked.find(p => p.kind === 'taoz').annual) === 3185);
 check('flat annual = 3774', Math.round(ranked.find(p => p.kind === 'flat').annual) === 3774);
 check('best is taoz on the sample', ranked[0].kind === 'taoz');
+
+const customFields = { name: 'Synthetic plan', mode: 'rate', amount: '0,50', fixed: '10', days: 'always' };
+const manual = validateCustomPlan(customFields);
+const manualResult = rankPlans(intervals, { customPlan: manual }).find(p => p.kind === 'custom');
+check('manual rate: VAT-inclusive annual fixed charge added exactly once',
+  Math.abs(manualResult.annual - (sum.total / sum.days * 365 * 0.5 + 120)) < 1e-8);
+check('manual rate: custom entries have no provider signup link', manualResult.plan === undefined);
+const sunday = new Date(2026, 10, 1);
+const slot = (day, hour, minute = 0) => ({ start: new Date(2026, 10, 1 + day, hour, minute), kwh: 1 });
+const nightData = [slot(0, 2), slot(0, 22, 59), slot(0, 23), slot(1, 6, 59),
+  slot(1, 7), slot(4, 23), slot(5, 6, 59), slot(5, 23), slot(6, 6, 59)];
+check('overnight fixture starts on a Sunday', sunday.getDay() === 0);
+const night = validateCustomPlan({ ...customFields, mode: 'discount', amount: '25', fixed: '0',
+  days: 'sun-thu', start: '23:00', end: '07:00' });
+const nightResult = rankPlans(nightData, { customPlan: night }).find(p => p.kind === 'custom');
+check('manual overnight percentage follows the start day and half-open boundary',
+  Math.abs(nightResult.annual - (nightData.length - 4 * 0.25) * TARIFFS.regulated.flat_rate_per_kwh * 365 / 5) < 1e-8);
+const alternate = validateCustomPlan({ ...customFields, fixed: '0', days: 'all',
+  start: '08:00', end: '09:00', outside: '0.80' });
+check('custom window can use a distinct explicit outside price', Math.abs(rankPlans([slot(0, 8), slot(0, 9)],
+  { customPlan: alternate }).find(p => p.kind === 'custom').annual - 1.3 * 365) < 1e-8);
+for (const [bad, error] of [[{ name: ' ' }, 'name'], [{ amount: '' }, 'amount'],
+  [{ amount: '1e3' }, 'amount'], [{ amount: '100.01' }, 'amount'], [{ amount: '-1' }, 'amount'],
+  [{ fixed: '' }, 'fixed'], [{ days: 'all', start: '24:00', end: '00:30' }, 'window'],
+  [{ days: 'all', start: '10:30', end: '10:30' }, 'window']]) {
+  check(`manual rejects ${JSON.stringify(bad)}`, validateCustomPlan({ ...customFields, ...bad }).error === error);
+}
+
 
 // eligibility flags
 const noGas = rankPlans(intervals, { gasCustomer: false });

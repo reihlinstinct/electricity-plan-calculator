@@ -170,3 +170,8 @@ A11Y_TOOLS=/absolute/path/to/reviewed/repo-checks/actions/a11y node tests/a11y.m
 Use only the reviewed shared tools and synthetic/no-secret pages. This test is
 not a conformance audit or a network sandbox. The CI workflow installs the locked
 shared dependencies and browser binaries before running it.
+
+**Compare an unlisted offer:** expand **Custom plan** in the browser calculator.
+Enter the offer's energy rate or percentage discount and its total monthly
+fixed charge, including tax. The regulated energy rate applies outside an
+optional window unless you enter a different outside rate. The plan stays on this page and is not saved or sent anywhere.

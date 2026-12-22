@@ -26,6 +26,21 @@ try {
       const findings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
       if (failed || new URL(page.url()).origin !== new URL(base).origin) throw new Error('interaction failed');
       states.push({ engine: report.engine, width: report.width, page: report.page, state: 'calculation', ...summarize(findings) });
+      await page.click('#customPlanBuilder summary');
+      await page.fill('#customName', 'Synthetic custom rate');
+      await page.click('#customUse');
+      if (!(await page.locator('#customStatus').textContent())?.trim()) throw new Error('missing validation');
+      await page.fill('#customAmount', '0.51');
+      await page.fill('#customFixed', '10');
+      await page.click('#customUse');
+      await page.locator('#plansTable').getByText(/Synthetic custom rate/).waitFor();
+      await page.selectOption('#currentPlan', ':custom-plan');
+      if (!(await page.locator('#plansTable tr.current').textContent()).includes('Synthetic custom rate')) {
+        throw new Error('custom comparison missing');
+      }
+      const customFindings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
+      if (failed) throw new Error('custom form made an unexpected request');
+      states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan', ...summarize(customFindings) });
       if (process.env.A11Y_SCREENSHOT && report.engine === 'chromium' && report.page === 1 && report.width === 390) await page.screenshot({ path: process.env.A11Y_SCREENSHOT, fullPage: true });
     } });
     console.log(JSON.stringify(result));

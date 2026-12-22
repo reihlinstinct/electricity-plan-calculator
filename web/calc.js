@@ -127,6 +127,41 @@ export function planApplies(plan, when) {
   return mins >= start || mins < end; // overnight window
 }
 
+const CUSTOM_DAYS = { all: [0, 1, 2, 3, 4, 5, 6], 'sun-thu': [0, 1, 2, 3, 4], 'fri-sat': [5, 6] };
+const timeMinutes = value => /^[0-2][0-9]:[0-5][0-9]$/.test(value) && value < '24:00'
+  ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3)) : null;
+
+export function validateCustomPlan({ name = '', mode, amount, fixed, days, start, end, outside }) {
+  const money = (text, max) => {
+    const raw = String(text ?? '').trim().replace(',', '.');
+    return /^\d{1,6}(?:\.\d{1,6})?$/.test(raw) && Number(raw) <= max ? Number(raw) : null;
+  };
+  name = name.trim();
+  if (!name || name.length > 80) return { error: 'name' };
+  if (mode !== 'rate' && mode !== 'discount') return { error: 'amount' };
+  amount = money(amount, 100);
+  if (amount === null) return { error: 'amount' };
+  fixed = money(fixed, 100000);
+  if (fixed === null) return { error: 'fixed' };
+  if (days === 'always') return { name, mode, amount, fixed, window: null };
+  start = timeMinutes(start); end = timeMinutes(end);
+  if (!Object.hasOwn(CUSTOM_DAYS, days) || start === null || end === null || start === end) return { error: 'window' };
+  const outsidePrice = String(outside ?? '').trim() === '' ? undefined : money(outside, 100);
+  if (outsidePrice === null) return { error: 'outside' };
+  return { name, mode, amount, fixed, outsidePrice, window: { days: CUSTOM_DAYS[days], start, end } };
+}
+
+function customPriceApplies(window, when) {
+  if (!window) return true;
+  const { days, start, end } = window;
+  const min = when.getHours() * 60 + when.getMinutes(), day = when.getDay();
+  if (start < end) return days.includes(day) && min >= start && min < end;
+  // An overnight offer belongs to the day it starts, including after midnight.
+  return (min >= start && days.includes(day)) || (min < end && days.includes((day + 6) % 7));
+}
+
+export const customPlanLabel = plan => t('custom.label', { name: plan.name });
+
 export function rankPlans(intervals, opts = {}) {
   const flat = TARIFFS.regulated.flat_rate_per_kwh;
   const phase = opts.phase || 'single';
@@ -149,6 +184,14 @@ export function rankPlans(intervals, opts = {}) {
     const cost = intervals.reduce((s, i) => s + i.kwh * flat * (planApplies(p, i.start) ? 1 - p.discount : 1), 0);
     const annual = ann(cost) + iecFixed;
     out.push({ label: `${p.supplier} - ${p.plan}`, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
+  }
+  const custom = opts.customPlan;
+  if (custom) {
+    const price = custom.mode === 'rate' ? custom.amount : flat * (1 - custom.amount / 100);
+    const outside = custom.outsidePrice ?? flat;
+    const cost = intervals.reduce((s, i) => s + i.kwh * (customPriceApplies(custom.window, i.start) ? price : outside), 0);
+    const annual = ann(cost) + custom.fixed * 12;
+    out.push({ label: customPlanLabel(custom), kind: 'custom', annual, saving: flatAnnual - annual });
   }
   out.sort((a, b) => a.annual - b.annual);
   return out;
