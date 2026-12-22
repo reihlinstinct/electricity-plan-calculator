@@ -1,14 +1,15 @@
 {
   "version": "2026-07-01",
-  "retrieved": "2026-11-02",
+  "retrieved": "2026-12-22",
+  "comparison_note_key": "plan.catalog_note",
   "currency": "ILS",
   "vat_included": true,
-  "notes": "Rates include 18% VAT. Supplier discounts apply to the energy (per-kWh) component only. Fixed monthly fees are identical for flat and supplier plans (single-phase 25.57 / three-phase 27.09 NIS pre-VAT, schedule 5.4-1); the Taoz fixed fee is higher (47.63 pre-VAT). Taoz holidays: yom-tov days and eves are off-peak in summer/transition only (decision 63609); winter peak applies daily.",
+  "notes": "Rates include 18% VAT. Supplier discounts apply to the energy component; modeled regulated fixed service fees stay unchanged. Pazgas adds an estimated 2.90 NIS monthly including VAT, cross-checked in two supplier-terms summaries; confirm on the quote. Yellow wallet credit is not a bill discount and is not ranked. Partner’s flat plan uses year-one pricing (5%; published years two and three: 6%, 7%). Older Cellcom 18% family terms are available only as the selected current plan, not a switching offer. Bezeq day/night holiday exclusions cover civil dates 2025–2027. This is a dated set of sourced residential offers, not a complete market listing or a binding quote.",
   "sources": [
     {
-      "name": "Electricity Authority tariff book, January 2026 (schedule 5.2-1, low voltage)",
-      "url": "https://www.gov.il/BlobFolder/generalpage/maagar_tarrifr_histoty/he/sefer_tariff_01_2026.pdf",
-      "verified": "2026-08-06"
+      "name": "Electricity Authority tariff book, July 2026 (household energy and fixed charges)",
+      "url": "https://www.gov.il/BlobFolder/generalpage/tarriffbook/he/sefer_tariff_07_2026.pdf",
+      "verified": "2026-12-22"
     },
     {
       "name": "chashmali.com tariff verification (cross-checked against the tariff book)",
@@ -26,9 +27,9 @@
       "verified": "2026-10-01"
     },
     {
-      "name": "Private supplier plans (verified against supplier sites)",
-      "url": "https://shtipser.com/plans/",
-      "verified": "2026-09-27"
+      "name": "Bezeq July 2026 schedule (cross-check of household 53.83 agorot before VAT)",
+      "url": "https://www.bezeq.co.il/media/PDF/energy/tarifim.pdf",
+      "verified": "2026-12-22"
     },
     {
       "url": "https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&i=on&year=2026",
@@ -40,6 +41,87 @@
       "url": "https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&i=on&year=2027",
       "description": "Hebcal API - Israel yom-tov dates for 2027; all 8 dates cross-checked against the stored holiday list",
       "verified": "2026-11-03"
+    },
+    {
+      "name": "Bezeq Energy offers",
+      "url": "https://www.bezeq.co.il/benergy/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Bezeq Energy smart-meter terms (named holiday exclusions)",
+      "url": "https://www.bezeq.co.il/media/PDF/electricity_agreement_smart_meter.pdf",
+      "verified": "2026-12-22",
+      "description": "The terms exclude named holidays and holiday eves but do not specify an overnight split. The model conservatively excludes both intervals on those dates and the after-midnight tails of windows opened on those dates."
+    },
+    {
+      "name": "Cellcom Energy offers",
+      "url": "https://cellcom.co.il/production/Private/1/energy3/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Cellcom legacy weekday family agreement (18%)",
+      "url": "https://contentepi.cellcom.co.il/globalassets/pdf/7/-/------_18289-a9et.pdf",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Partner Power offers (5/6/7% by signup year)",
+      "url": "https://www.partner.co.il/n/partnerpower/lobby",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "HOT Energy November 2026 offers",
+      "url": "https://www.hot.net.il/media/ehdhftdj/taknon-hot-energy-nov-2026.pdf",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Super Power (formerly Electra Power) offers",
+      "url": "https://super-power.co.il/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Pazgas electricity offers (6% bill discount; Yellow wallet not ranked)",
+      "url": "https://www.pazgas.co.il/he/electricity/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Pazgas fee, Supermarker terms summary",
+      "url": "https://www.supermarker.themarker.com/bills/electricity/pazgas",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Pazgas fee, EasySwitch cross-check",
+      "url": "https://easyswitch.co.il/suppliers/pazgas-electricity/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Amisragas electricity offers",
+      "url": "https://www.amisragas.co.il/amisragas-energy-electricity/",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Hebcal Israel holiday dates (2025)",
+      "url": "https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&i=on&year=2025",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Hebcal Independence Day (2025)",
+      "url": "https://www.hebcal.com/holidays/yom-haatzmaut-2025",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Hebcal Independence Day (2026)",
+      "url": "https://www.hebcal.com/holidays/yom-haatzmaut-2026",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Hebcal Independence Day (2027)",
+      "url": "https://www.hebcal.com/holidays/yom-haatzmaut-2027",
+      "verified": "2026-12-22"
+    },
+    {
+      "name": "Amisragas customer agreement (6% base; gas customers may choose 7%)",
+      "url": "https://www.amisragas.co.il/wp-content/uploads/2025/07/%D7%94%D7%A1%D7%9B%D7%9D-%D7%A6%D7%A8%D7%9B%D7%9F-%D7%90%D7%9E%D7%99%D7%A9%D7%A8%D7%90%D7%92%D7%96-%D7%91%D7%96%D7%90-5.2025.pdf",
+      "verified": "2026-12-22"
     }
   ],
   "regulated": {
@@ -154,6 +236,61 @@
       "2027-10-22"
     ]
   },
+  "supplier_holiday_calendars": {
+    "bezeq": [
+      "2025-04-12",
+      "2025-04-13",
+      "2025-04-18",
+      "2025-04-19",
+      "2025-04-30",
+      "2025-05-01",
+      "2025-06-01",
+      "2025-06-02",
+      "2025-09-22",
+      "2025-09-23",
+      "2025-09-24",
+      "2025-10-01",
+      "2025-10-02",
+      "2025-10-06",
+      "2025-10-07",
+      "2025-10-13",
+      "2025-10-14",
+      "2026-04-01",
+      "2026-04-02",
+      "2026-04-07",
+      "2026-04-08",
+      "2026-04-21",
+      "2026-04-22",
+      "2026-05-21",
+      "2026-05-22",
+      "2026-09-11",
+      "2026-09-12",
+      "2026-09-13",
+      "2026-09-20",
+      "2026-09-21",
+      "2026-09-25",
+      "2026-09-26",
+      "2026-10-02",
+      "2026-10-03",
+      "2027-04-21",
+      "2027-04-22",
+      "2027-04-27",
+      "2027-04-28",
+      "2027-05-11",
+      "2027-05-12",
+      "2027-06-10",
+      "2027-06-11",
+      "2027-10-01",
+      "2027-10-02",
+      "2027-10-03",
+      "2027-10-10",
+      "2027-10-11",
+      "2027-10-15",
+      "2027-10-16",
+      "2027-10-22",
+      "2027-10-23"
+    ]
+  },
   "supplier_plans": [
     {
       "supplier": "ELECTRA POWER",
@@ -162,10 +299,10 @@
       "window": null,
       "meter": "any",
       "eligibility": "כל סוגי המונים",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.electra-power.co.il/%D7%A1%D7%A4%D7%A7-%D7%94%D7%97%D7%A9%D7%9E%D7%9C-%D7%94%D7%97%D7%93%D7%A9-%D7%A9%D7%9C%D7%9A/",
-      "signup_verified": "2026-11-18"
+      "source": "https://super-power.co.il/",
+      "verified": "2026-12-22",
+      "signup_url": "https://super-power.co.il/",
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "אמישראגז חשמל",
@@ -173,13 +310,27 @@
       "discount": 0.07,
       "window": null,
       "meter": "any",
-      "eligibility": "לקוחות גז של אמישראגז בלבד",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "7% ללקוחות גז זכאים הבוחרים בהנחת חשמל במקום הטבת גז",
+      "source": "https://www.amisragas.co.il/amisragas-energy-electricity/",
+      "verified": "2026-12-22",
       "requires_gas_customer": true,
       "requires_hot_customer": false,
-      "signup_url": "https://www.amisragas.co.il/electricity/",
-      "signup_verified": "2026-11-18"
+      "signup_url": "https://www.amisragas.co.il/amisragas-energy-electricity/",
+      "signup_verified": "2026-12-22",
+      "terms_source": "https://www.amisragas.co.il/wp-content/uploads/2025/07/%D7%94%D7%A1%D7%9B%D7%9D-%D7%A6%D7%A8%D7%9B%D7%9F-%D7%90%D7%9E%D7%99%D7%A9%D7%A8%D7%90%D7%92%D7%96-%D7%91%D7%96%D7%90-5.2025.pdf"
+    },
+    {
+      "supplier": "אמישראגז חשמל",
+      "plan": "הנחה קבועה בסיסית",
+      "discount": 0.06,
+      "window": null,
+      "meter": "any",
+      "eligibility": "כל סוגי המונים",
+      "source": "https://www.amisragas.co.il/wp-content/uploads/2025/07/%D7%94%D7%A1%D7%9B%D7%9D-%D7%A6%D7%A8%D7%9B%D7%9F-%D7%90%D7%9E%D7%99%D7%A9%D7%A8%D7%90%D7%92%D7%96-%D7%91%D7%96%D7%90-5.2025.pdf",
+      "verified": "2026-12-22",
+      "requires_hot_customer": false,
+      "signup_url": "https://www.amisragas.co.il/amisragas-energy-electricity/",
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "בזק energy",
@@ -188,10 +339,10 @@
       "window": null,
       "meter": "any",
       "eligibility": "כל סוגי המונים",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://www.bezeq.co.il/benergy/",
+      "verified": "2026-12-22",
       "signup_url": "https://www.bezeq.co.il/benergy/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "HOT energy",
@@ -199,13 +350,11 @@
       "discount": 0.06,
       "window": null,
       "meter": "any",
-      "eligibility": "לקוחות HOT ו-NEXT",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "ללקוחות HOT או NEXT TV",
+      "source": "https://www.hot.net.il/media/ehdhftdj/taknon-hot-energy-nov-2026.pdf",
+      "verified": "2026-12-22",
       "requires_gas_customer": false,
-      "requires_hot_customer": true,
-      "signup_url": "https://www.hot.net.il/heb/customerservice/contactus/joinhot/joinhot/",
-      "signup_verified": "2026-11-18"
+      "requires_hot_customer": true
     },
     {
       "supplier": "HOT energy",
@@ -214,22 +363,25 @@
       "window": null,
       "meter": "any",
       "eligibility": "כל סוגי המונים",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.hot.net.il/heb/customerservice/contactus/joinhot/joinhot/",
-      "signup_verified": "2026-11-18"
+      "source": "https://www.hot.net.il/media/ehdhftdj/taknon-hot-energy-nov-2026.pdf",
+      "verified": "2026-12-22"
     },
     {
       "supplier": "פזגז",
       "plan": "חוסכים קבוע",
-      "discount": 0.05,
+      "discount": 0.06,
       "window": null,
       "meter": "any",
-      "eligibility": "ללא התחייבות",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "כל סוגי המונים; דמי תפעול חודשיים משוערים: 2.90 ₪ כולל מע״מ",
+      "source": "https://www.pazgas.co.il/he/electricity/",
+      "verified": "2026-12-22",
       "signup_url": "https://www.pazgas.co.il/he/electricity/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22",
+      "extra_fee_monthly_incl_vat": 2.9,
+      "fee_sources": [
+        "https://www.supermarker.themarker.com/bills/electricity/pazgas",
+        "https://easyswitch.co.il/suppliers/pazgas-electricity/"
+      ]
     },
     {
       "supplier": "Partner Power",
@@ -237,11 +389,16 @@
       "discount": 0.05,
       "window": null,
       "meter": "any",
-      "eligibility": "כל סוגי המונים; ההנחה עולה ל-7% לאורך שלוש שנים",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "כל סוגי המונים; החישוב לפי שנה ראשונה: 5%, שנה שנייה: 6%, שנה שלישית: 7%",
+      "source": "https://www.partner.co.il/n/partnerpower/lobby",
+      "verified": "2026-12-22",
       "signup_url": "https://www.partner.co.il/n/partnerpower/lobby",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22",
+      "published_discount_by_year": [
+        0.05,
+        0.06,
+        0.07
+      ]
     },
     {
       "supplier": "סלקום אנרג׳י",
@@ -254,10 +411,10 @@
       },
       "meter": "any",
       "eligibility": "ימים ראשון-חמישי בלבד",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://cellcom.co.il/production/Private/1/energy3/",
+      "verified": "2026-12-22",
       "signup_url": "https://cellcom.co.il/production/Private/1/energy3/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "ELECTRA POWER",
@@ -270,10 +427,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.electra-power.co.il/%D7%A1%D7%A4%D7%A7-%D7%94%D7%97%D7%A9%D7%9E%D7%9C-%D7%94%D7%97%D7%93%D7%A9-%D7%A9%D7%9C%D7%9A/",
-      "signup_verified": "2026-11-18"
+      "source": "https://super-power.co.il/",
+      "verified": "2026-12-22",
+      "signup_url": "https://super-power.co.il/",
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "סלקום אנרג׳י",
@@ -286,10 +443,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://cellcom.co.il/production/Private/1/energy3/",
+      "verified": "2026-12-22",
       "signup_url": "https://cellcom.co.il/production/Private/1/energy3/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "בזק energy",
@@ -301,11 +458,13 @@
         "end": "17:00"
       },
       "meter": "smart",
-      "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "מונה חכם; ללא ימי חג וערבי חג",
+      "source": "https://www.bezeq.co.il/benergy/",
+      "verified": "2026-12-22",
       "signup_url": "https://www.bezeq.co.il/benergy/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22",
+      "holiday_calendar": "bezeq",
+      "terms_source": "https://www.bezeq.co.il/media/PDF/electricity_agreement_smart_meter.pdf"
     },
     {
       "supplier": "HOT energy",
@@ -318,10 +477,8 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.hot.net.il/heb/customerservice/contactus/joinhot/joinhot/",
-      "signup_verified": "2026-11-18"
+      "source": "https://www.hot.net.il/media/ehdhftdj/taknon-hot-energy-nov-2026.pdf",
+      "verified": "2026-12-22"
     },
     {
       "supplier": "Partner Power",
@@ -334,10 +491,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://www.partner.co.il/n/partnerpower/lobby",
+      "verified": "2026-12-22",
       "signup_url": "https://www.partner.co.il/n/partnerpower/lobby",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "סלקום אנרג׳י",
@@ -349,11 +506,10 @@
         "end": "20:00"
       },
       "meter": "smart",
-      "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://cellcom.co.il/production/Private/1/energy3/",
-      "signup_verified": "2026-11-18"
+      "eligibility": "ללקוחות קיימים לפי תנאי החוזה בלבד; לא מוצג כהצטרפות חדשה",
+      "source": "https://contentepi.cellcom.co.il/globalassets/pdf/7/-/------_18289-a9et.pdf",
+      "verified": "2026-12-22",
+      "current_only": true
     },
     {
       "supplier": "ELECTRA POWER",
@@ -366,10 +522,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.electra-power.co.il/%D7%A1%D7%A4%D7%A7-%D7%94%D7%97%D7%A9%D7%9E%D7%9C-%D7%94%D7%97%D7%93%D7%A9-%D7%A9%D7%9C%D7%9A/",
-      "signup_verified": "2026-11-18"
+      "source": "https://super-power.co.il/",
+      "verified": "2026-12-22",
+      "signup_url": "https://super-power.co.il/",
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "ELECTRA POWER",
@@ -382,10 +538,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.electra-power.co.il/%D7%A1%D7%A4%D7%A7-%D7%94%D7%97%D7%A9%D7%9E%D7%9C-%D7%94%D7%97%D7%93%D7%A9-%D7%A9%D7%9C%D7%9A/",
-      "signup_verified": "2026-11-18"
+      "source": "https://super-power.co.il/",
+      "verified": "2026-12-22",
+      "signup_url": "https://super-power.co.il/",
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "בזק energy",
@@ -397,11 +553,13 @@
         "end": "07:00"
       },
       "meter": "smart",
-      "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "eligibility": "מונה חכם; ללא ימי חג וערבי חג",
+      "source": "https://www.bezeq.co.il/benergy/",
+      "verified": "2026-12-22",
       "signup_url": "https://www.bezeq.co.il/benergy/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22",
+      "holiday_calendar": "bezeq",
+      "terms_source": "https://www.bezeq.co.il/media/PDF/electricity_agreement_smart_meter.pdf"
     },
     {
       "supplier": "HOT energy",
@@ -414,10 +572,8 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
-      "signup_url": "https://www.hot.net.il/heb/customerservice/contactus/joinhot/joinhot/",
-      "signup_verified": "2026-11-18"
+      "source": "https://www.hot.net.il/media/ehdhftdj/taknon-hot-energy-nov-2026.pdf",
+      "verified": "2026-12-22"
     },
     {
       "supplier": "Partner Power",
@@ -430,10 +586,10 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://www.partner.co.il/n/partnerpower/lobby",
+      "verified": "2026-12-22",
       "signup_url": "https://www.partner.co.il/n/partnerpower/lobby",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
     },
     {
       "supplier": "סלקום אנרג׳י",
@@ -446,10 +602,58 @@
       },
       "meter": "smart",
       "eligibility": "מונה חכם",
-      "source": "https://shtipser.com/plans/",
-      "verified": "2026-09-27",
+      "source": "https://cellcom.co.il/production/Private/1/energy3/",
+      "verified": "2026-12-22",
       "signup_url": "https://cellcom.co.il/production/Private/1/energy3/",
-      "signup_verified": "2026-11-18"
+      "signup_verified": "2026-12-22"
+    },
+    {
+      "supplier": "בזק energy",
+      "plan": "חוסכים חכם בסופ״ש",
+      "discount": 0.25,
+      "window": {
+        "days": "fri-sat",
+        "start": "12:00",
+        "end": "18:00"
+      },
+      "meter": "smart",
+      "eligibility": "מונה חכם",
+      "source": "https://www.bezeq.co.il/benergy/",
+      "verified": "2026-12-22",
+      "signup_url": "https://www.bezeq.co.il/benergy/",
+      "signup_verified": "2026-12-22"
+    },
+    {
+      "supplier": "ELECTRA POWER",
+      "plan": "חוסכים בסופ״ש",
+      "discount": 0.26,
+      "window": {
+        "days": "fri-sat",
+        "start": "12:00",
+        "end": "18:00"
+      },
+      "meter": "smart",
+      "eligibility": "מונה חכם",
+      "source": "https://super-power.co.il/",
+      "verified": "2026-12-22",
+      "signup_url": "https://super-power.co.il/",
+      "signup_verified": "2026-12-22"
+    },
+    {
+      "supplier": "סלקום אנרג׳י",
+      "plan": "Family Plus",
+      "discount": 0.12,
+      "window": {
+        "days": "all",
+        "start": "14:00",
+        "end": "20:00"
+      },
+      "meter": "smart",
+      "eligibility": "מונה חכם",
+      "source": "https://cellcom.co.il/production/Private/1/energy3/",
+      "verified": "2026-12-22",
+      "signup_url": "https://cellcom.co.il/production/Private/1/energy3/",
+      "signup_verified": "2026-12-22"
     }
   ],
   "vat_rate": 0.18

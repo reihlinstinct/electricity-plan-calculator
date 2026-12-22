@@ -63,10 +63,10 @@ def test_cli_gas_hot_opt_in(sample_csv, capsys):
 
     main(["plans", str(sample_csv)])
     out = capsys.readouterr().out
-    assert not any("אמישראגז" in ln for ln in ranked_lines(out))
+    assert not any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked_lines(out))
     main(["plans", str(sample_csv), "--gas"])
     out = capsys.readouterr().out
-    assert any("אמישראגז" in ln for ln in ranked_lines(out))
+    assert any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked_lines(out))
 
 
 @pytest.mark.parametrize("code", [c for c, m in i18n.languages().items() if not m.get("default")])

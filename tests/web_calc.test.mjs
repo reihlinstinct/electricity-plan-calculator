@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { intervalHours, parseCsv, summarize, rankPlans, validateCustomPlan, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
+import { intervalHours, parseCsv, summarize, rankPlans, planApplies, cheapestSupplierSignup, validateCustomPlan, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
 import { I18N } from '../web/i18n-data.js';
 import { TARIFFS } from '../web/tariffs-data.js';
 import { defaultLang } from '../web/i18n.js';
@@ -29,15 +29,51 @@ const sum = summarize(intervals);
 check('14 local days (no UTC phantom day)', sum.days === 14);
 
 const ranked = rankPlans(intervals, {});
-check('20 plans ranked by default (gas/HOT excluded)', ranked.length === 20);
-check('default excludes Amisragas', !ranked.some(p => p.label.includes('אמישראגז')));
+check('23 plans ranked by default (gas/HOT and legacy excluded)', ranked.length === 23);
+check('default includes only base Amisragas', ranked.filter(p => p.plan?.supplier === 'אמישראגז חשמל').map(p => p.plan.discount).join(',') === '0.06');
 const rankedAll = rankPlans(intervals, { gasCustomer: true, hotCustomer: true });
-check('22 plans with opt-ins', rankedAll.length === 22);
+check('25 plans with opt-ins', rankedAll.length === 25);
 check('sorted ascending', ranked.every((p, i) => i === 0 || ranked[i - 1].annual <= p.annual));
 // expected values from the Python engine on the same file
 check('taoz annual = 3185', Math.round(ranked.find(p => p.kind === 'taoz').annual) === 3185);
 check('flat annual = 3774', Math.round(ranked.find(p => p.kind === 'flat').annual) === 3774);
 check('best is taoz on the sample', ranked[0].kind === 'taoz');
+
+const plan = (supplier, name) => ranked.find(p => p.plan?.supplier === supplier && p.plan?.plan === name).plan;
+const local = (day, hour, minute = 0, month = 11) => new Date(2026, month, day, hour, minute);
+for (const p of [plan('בזק energy', 'חוסכים חכם בסופ״ש'), plan('ELECTRA POWER', 'חוסכים בסופ״ש')]) {
+  for (const [date, expected] of [
+    [local(25, 11, 59), false], [local(25, 12), true], [local(25, 23, 59), true],
+    [local(26, 0), true], [local(26, 17, 59), true], [local(26, 18), false], [local(27, 0), false],
+  ]) check(`${p.supplier} continuous weekend at ${date}`, planApplies(p, date) === expected);
+}
+const weekdayNight = plan('ELECTRA POWER', 'לילה פלוס');
+check('Thursday night continues Friday, not Saturday night into Sunday',
+  planApplies(weekdayNight, local(25, 5)) && !planApplies(weekdayNight, local(27, 5)));
+const holidayDay = plan('בזק energy', 'חוסכים חכם ביום');
+check('Bezeq excludes Independence Day and eve', !planApplies(holidayDay, local(21, 8, 0, 3)) &&
+  !planApplies(holidayDay, local(22, 8, 0, 3)) && planApplies(holidayDay, local(23, 8, 0, 3)));
+const family = plan('סלקום אנרג׳י', 'Family Plus');
+check('Cellcom Family Plus includes Saturday up to 20:00', family.discount === 0.12 &&
+  planApplies(family, local(26, 14)) && !planApplies(family, local(26, 20)));
+const bezeqNight = plan('בזק energy', 'חוסכים חכם בלילה');
+check('Bezeq excludes both holiday civil dates and the tails of holiday opening nights',
+  !planApplies(bezeqNight, local(22, 5, 0, 3)) && !planApplies(bezeqNight, local(2, 23, 0, 3)) &&
+  !planApplies(bezeqNight, local(3, 5, 0, 3)) && planApplies(bezeqNight, local(24, 5, 0, 3)));
+const legacyLabel = 'סלקום אנרג׳י - חסכון למשפחות';
+check('legacy family appears only when selected, with no signup', !ranked.some(p => p.label === legacyLabel) &&
+  !rankPlans(intervals, { currentLabel: 'חסכון למשפחות' }).some(p => p.label === legacyLabel) &&
+  rankPlans(intervals, { currentLabel: legacyLabel }).some(p => p.label === legacyLabel && !p.plan.signup_url));
+const verified = { kind: 'supplier', plan: { signup_url: 'https://example.invalid/verified', signup_verified: '2026-12-22' } };
+const unlinked = { kind: 'supplier', plan: {} };
+const unverified = { kind: 'supplier', plan: { signup_url: 'https://example.invalid/unverified' } };
+const legacy = { kind: 'supplier', plan: { ...verified.plan, current_only: true } };
+check('signup CTA ignores a regulated, custom or historical result and uses the cheapest eligible supplier',
+  cheapestSupplierSignup([{ kind: 'taoz' }, { kind: 'custom' }, legacy, verified]) === verified);
+check('signup CTA never falls through to second place if cheapest has no verified link',
+  cheapestSupplierSignup([unlinked, verified]) === null && cheapestSupplierSignup([unverified, verified]) === null);
+const paz = ranked.find(p => p.plan?.supplier === 'פזגז');
+check('Pazgas 6% less ₪2.90/month', Math.abs(paz.saving - (sum.total / sum.days * 365 * 0.6352 * 0.06 - 2.90 * 12)) < 1e-8);
 
 const customFields = { name: 'Synthetic plan', mode: 'rate', amount: '0,50', fixed: '10', fixedMode: 'total', days: 'always' };
 const manual = validateCustomPlan(customFields);
@@ -80,9 +116,33 @@ for (const [bad, error] of [[{ name: ' ' }, 'name'], [{ amount: '' }, 'amount'],
 }
 
 
+// An offer with the same terms as this catalog row costs exactly the same,
+// even at the Thursday/Friday and Saturday/Sunday midnight boundaries.
+const equivalent = validateCustomPlan({ ...customFields, mode: 'discount', amount: '21', fixed: '0',
+  fixedMode: 'extra', days: 'sun-thu', start: '23:00', end: '07:00' });
+const comparison = rankPlans(nightData, { customPlan: equivalent, currentLabel: legacyLabel });
+check('custom and catalog opening-day rule and default fixed fee agree',
+  Math.abs(comparison.find(p => p.kind === 'custom').annual -
+    comparison.find(p => p.plan?.supplier === 'ELECTRA POWER' && p.plan?.plan === 'לילה פלוס').annual) < 1e-8);
+check('selecting a legacy plan can coexist with a separate custom comparison',
+  comparison.some(p => p.label === legacyLabel) && comparison.some(p => p.kind === 'custom'));
+
+// A custom Sat cutoff is exclusive. Both engines share one continuous block.
+const weekendSlots = [slot(5, 11, 59), slot(5, 12), slot(5, 23, 59), slot(6, 0),
+  slot(6, 17, 59), slot(6, 18), slot(7, 0)];
+const weekend = validateCustomPlan({ ...customFields, mode: 'discount', amount: '26', fixed: '0',
+  fixedMode: 'extra', days: 'fri-sat', start: '12:00', end: '18:00' });
+const wRows = rankPlans(weekendSlots, { customPlan: weekend });
+const wCatalog = wRows.find(p => p.plan?.supplier === 'ELECTRA POWER' && p.plan?.window?.days === 'fri-sat');
+check('custom weekend matches the catalog continuous Fri-to-Sat block',
+  !weekend.error && Math.abs(wRows.find(p => p.kind === 'custom').annual - wCatalog.annual) < 1e-8 &&
+  weekendSlots.map(s => planApplies(wCatalog.plan, s.start)).join(',') === 'false,true,true,true,true,false,false');
+check('matching Friday and Saturday times are valid because they are 24 hours apart',
+  !validateCustomPlan({ ...customFields, days: 'fri-sat', start: '12:00', end: '12:00' }).error);
+
 // eligibility flags
 const noGas = rankPlans(intervals, { gasCustomer: false });
-check('gas plan excluded by default', !noGas.some(p => p.label.includes('אמישראגז')));
+check('gas plan excluded by default', !noGas.some(p => p.plan?.requires_gas_customer));
 
 // 24:00 normalization covered implicitly: sample has a 24:00 row -> parsed to next day 00:00
 check('no hour-24 timestamps', intervals.every(i => i.start.getHours() < 24));
@@ -242,7 +302,7 @@ function setBlock(ivs, startIdx, kws) {
   check('footer: links only, no prefix', html.includes('<a href="https://github.com/reihlinstinct/electricity-plan-calculator" data-i18n="ui.footer_github">GitHub</a> · <a href="sources.html" data-i18n="ui.footer_sources">Sources</a>') && !html.includes('קוד מקור פתוח'));
   check('footer: no bare URL shown', !html.includes('>github.com/reihlinstinct'));
   const src = readFileSync(join(root, 'web', 'sources.html'), 'utf-8');
-  check('sources: tariff source links', src.includes('gov.il/BlobFolder') && src.includes('shtipser.com/plans/'));
+  check('sources: tariff source links', src.includes('sefer_tariff_07_2026.pdf') && src.includes('id="catalogSources"'));
   check('sources: benchmark links', src.includes('fridges-and-freezers_en') && src.includes('washing-machines_en')
     && src.includes('itu.edu.tr') && src.includes('kfupm.edu.sa') && src.includes('springer.com'));
   check('sources: RTL static, no external loads except the analytics beacon', src.includes('dir="rtl"') && !src.includes('<script src=') && !src.includes('@import'));

@@ -49,6 +49,14 @@ FLAT_LABEL = flat_label()
 TAOZ_LABEL = taoz_label()
 
 
+def current_plan_matches(catalog: Catalog, query: str) -> list[str]:
+    """Prefer an exact label, allowing partial searches for active plans only."""
+    active = [flat_label(), taoz_label()] + [p.label for p in catalog.plans if not p.current_only]
+    exact = [label for label in active if query == label]
+    exact.extend(p.label for p in catalog.plans if p.current_only and query == p.label)
+    return exact or [label for label in active if query in label]
+
+
 @dataclass(frozen=True)
 class PlanCost:
     label: str
@@ -76,7 +84,7 @@ def taoz_cost(intervals: list[Interval], catalog: Catalog) -> float:
 
 
 def unavailable_plans(catalog: Catalog, customer: Customer) -> list[SupplierPlan]:
-    return [p for p in catalog.plans if not plan_available(p, customer)]
+    return [p for p in catalog.plans if not p.current_only and not plan_available(p, customer)]
 
 
 def rank_plans(
@@ -85,12 +93,13 @@ def rank_plans(
     days: int,
     phase: str = "single",
     customer: Customer = DEFAULT_CUSTOMER,
+    current_label: str | None = None,
 ) -> list[PlanCost]:
     """Annual cost (energy + fixed fees, incl. VAT) per plan, cheapest first.
 
-    Fixed fees are identical for the flat tariff and supplier plans; Taoz's
-    fixed fee is higher (schedule 5.4-1), so it is included explicitly.
-    Plans failing the customer's eligibility flags are excluded.
+    Supplier plans use regulated fixed fees plus any specified supplier fee.
+    Taoz's higher fixed fee (schedule 5.4-1) is included explicitly.
+    Plans failing eligibility are excluded, as are older offers unless selected.
     """
     iec_fixed = catalog.fixed_fee_annual(phase)
     taoz_fixed = catalog.fixed_fee_annual(phase, taoz=True)
@@ -120,17 +129,20 @@ def rank_plans(
         ),
     )
     for plan in catalog.plans:
+        if plan.current_only and current_label != plan.label:
+            continue
         if not plan_available(plan, customer):
             log.debug("plan %s excluded by eligibility flags", plan.label)
             continue
         c = supplier_cost(intervals, plan, catalog.flat_rate)
+        annual = _annualize(c, days) + iec_fixed + plan.extra_fee_monthly_incl_vat * 12
         out.append(
             PlanCost(
                 label=plan.label,
                 kind="supplier",
                 period_cost=c,
-                annual_cost=_annualize(c, days) + iec_fixed,
-                savings_vs_flat_annual=flat_annual - (_annualize(c, days) + iec_fixed),
+                annual_cost=annual,
+                savings_vs_flat_annual=flat_annual - annual,
                 detail=f"{plan.discount:.1%} off, {plan.meter} meter, verified {plan.verified}",
             )
         )

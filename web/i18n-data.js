@@ -309,6 +309,22 @@ export const I18N = {
       "am": "TOU ከፍተኛ ቋሚ ክፍያ አለው. በጊዜ ላይ የተመሠረቱ ዕቅዶች ስማርት ሜትር ይፈልጋሉ.",
       "fr": "Le tarif heures pleines/creuses a des frais fixes plus élevés. Les offres horaires nécessitent un compteur intelligent."
     },
+    "plan.catalog_note_title": {
+      "he": "תנאי המסלולים והנחות החישוב",
+      "en": "Plan terms and estimate assumptions",
+      "ar": "شروط العروض وافتراضات التقدير",
+      "ru": "Условия планов и допущения расчёта",
+      "am": "የዕቅድ ውሎችና የግምት መሠረቶች",
+      "fr": "Conditions des offres et hypothèses de calcul"
+    },
+    "plan.catalog_note": {
+      "he": "ההשוואה מבוססת על מסלולים שנבדקו ב-{date}; היא אינה כוללת את כל השוק. פרטנר מחושב לפי 5% בשנה הראשונה (6% בשנייה, 7% בשלישית). בחישוב פזגז כלולים דמי תפעול משוערים של 2.90 ₪ לחודש; צבירת Yellow אינה כלולה. חריגי החגים של בזק מחושבים לשנים 2025–2027. מסלול המשפחות הישן של סלקום (18%) מוצג רק אם נבחר כמסלול נוכחי. יש לאמת את תנאי ההצעה לפני מעבר.",
+      "en": "This comparison uses plans checked on {date}, not the entire market. Partner is modeled at 5% in year one (6% in year two, 7% in year three). Pazgas includes an estimated ₪2.90 monthly fee; Yellow credit is excluded. Bezeq holiday exclusions cover 2025–2027. Cellcom’s older 18% family plan appears only if selected as your current plan. Check the supplier’s offer before switching.",
+      "ar": "تقارن الأداة العروض التي تحقّقنا منها في {date}، لا السوق بأكمله. يُحسب عرض Partner بنسبة 5% في السنة الأولى (6% في الثانية و7% في الثالثة). يشمل عرض Pazgas رسومًا شهرية تقديرية قدرها 2.90 ₪، ولا يشمل رصيد Yellow. تغطي استثناءات أعياد Bezeq الفترة 2025–2027. لا يظهر عرض Cellcom العائلي القديم (18%) إلا عند اختياره كعرضك الحالي. تحقّق من شروط المزوّد قبل الانتقال.",
+      "ru": "Сравнение охватывает планы, проверенные {date}, а не весь рынок. Для Partner учтена скидка 5% в первый год (6% во второй, 7% в третий). В Pazgas включена расчётная плата 2,90 ₪ в месяц; бонусы Yellow не учтены. Исключения Bezeq на праздники охватывают 2025–2027 годы. Прежний семейный план Cellcom (18%) показывается только при выборе как действующего. Проверьте условия поставщика перед переходом.",
+      "am": "ንጽጽሩ በ{date} የተፈተሹ ዕቅዶችን ብቻ ያካትታል። የPartner ቅናሽ ለመጀመሪያው ዓመት 5% ነው (በሁለተኛው 6%፣ በሦስተኛው 7%)። የPazgas ወርሃዊ ክፍያ 2.90 ₪ ተገምቷል፤ የYellow ብድር አልተካተተም። የBezeq የበዓል ልዩ ሁኔታዎች 2025–2027ን ይሸፍናሉ። የቀድሞው የCellcom ቤተሰብ ዕቅድ (18%) እንደ የአሁኑ ዕቅድ ከተመረጠ ብቻ ይታያል። ከመቀየርዎ በፊት የአቅራቢውን ውሎች ያረጋግጡ።",
+      "fr": "Le comparatif couvre les offres vérifiées le {date}, pas tout le marché. Pour Partner, il retient 5 % la première année (6 % la deuxième, 7 % la troisième). Pazgas inclut des frais mensuels estimés à 2,90 ₪, sans le crédit Yellow. Les exclusions de Bezeq liées aux jours fériés couvrent 2025–2027. L’ancienne offre famille Cellcom (18 %) apparaît seulement si elle est sélectionnée comme offre actuelle. Vérifiez les conditions du fournisseur avant de changer."
+    },
     "app.coverage_full": {
       "he": "כיסוי: {days} ימים ({first} - {last}) - שנה מלאה.",
       "en": "Coverage: {days} days ({first} - {last}) - a full year.",
@@ -982,12 +998,12 @@ export const I18N = {
       "fr": "Sources des tarifs"
     },
     "sources.t1": {
-      "he": "ספר התעריפים של רשות החשמל, ינואר 2026 (נספח 5.2-1, מתח נמוך)",
-      "en": "The Israel Electricity Authority tariff book, January 2026 (appendix 5.2-1, low voltage)",
-      "ar": "كتاب التعرفة لسلطة الكهرباء، يناير 2026 (ملحق 5.2-1، جهد منخفض)",
-      "ru": "Тарифная книга Управления электроэнергетики Израиля, январь 2026 (приложение 5.2-1, низкое напряжение)",
-      "am": "የእስራኤል ኤሌክትሪክ ባለሥልጣን የታሪፍ መጽሐፍ, ጃንዩወሪ 2026 (ንጥረ-ሐረግ 5.2-1, ዝቅተኛ ቮልቴጅ)",
-      "fr": "Le livre des tarifs de l'Autorité israélienne de l'électricité, janvier 2026 (annexe 5.2-1, basse tension)"
+      "he": "ספר התעריפים של רשות החשמל, יולי 2026 (תעריף ביתי ותשלומים קבועים)",
+      "en": "Israel Electricity Authority tariff book, July 2026 (household rates and fixed charges)",
+      "ar": "كتاب التعرفة لسلطة الكهرباء، يوليو 2026 (تعرفة المنازل والرسوم الثابتة)",
+      "ru": "Тарифная книга Управления электроэнергетики Израиля, июль 2026 (бытовые тарифы и фиксированные платежи)",
+      "am": "የእስራኤል ኤሌክትሪክ ባለሥልጣን የታሪፍ መጽሐፍ፣ ጁላይ 2026 (የቤት ታሪፍና ቋሚ ክፍያዎች)",
+      "fr": "Livre des tarifs de l’Autorité israélienne de l’électricité, juillet 2026 (tarifs résidentiels et frais fixes)"
     },
     "sources.t2": {
       "he": "chashmali.com - אימות תעריף מול ספר התעריפים",
@@ -1014,12 +1030,12 @@ export const I18N = {
       "fr": "Heures pleines/creuses du tarif horaire, décision 63609 de l'Autorité de l'électricité (annexe 5.1-1)"
     },
     "sources.t5": {
-      "he": "מסלולי ספקים פרטיים (אומתו מול אתרי הספקים)",
-      "en": "Private supplier plans (verified against the suppliers' websites)",
-      "ar": "مسارات مزودين خاصين (تم التحقق مقابل مواقع المزودين)",
-      "ru": "Планы частных поставщиков (проверены по сайтам поставщиков)",
-      "am": "የግል አቅራቢዎች ዕቅዶች (ከአቅራቢዎቹ ድረ-ገጾች ጋር ተፈትሸዋል)",
-      "fr": "Offres des fournisseurs privés (vérifiées sur les sites des fournisseurs)"
+      "he": "מקורות למסלולי הספקים",
+      "en": "Supplier plan sources",
+      "ar": "مصادر عروض المزوّدين",
+      "ru": "Источники по планам поставщиков",
+      "am": "የአቅራቢዎች ዕቅድ ምንጮች",
+      "fr": "Sources des offres des fournisseurs"
     },
     "sources.t6": {
       "he": "hebcal.com - זמני שבת (שימוש קודם; חלון השבת מחושב היום מקומית)",
@@ -1974,12 +1990,20 @@ export const I18N = {
       "fr": "Du dimanche au jeudi"
     },
     "custom.fri_sat": {
-      "he": "שישי ושבת",
-      "en": "Friday and Saturday",
-      "ar": "الجمعة والسبت",
-      "ru": "Пятница и суббота",
-      "am": "ዓርብ እና ቅዳሜ",
-      "fr": "Vendredi et samedi"
+      "he": "חלון רצוף משישי עד שבת",
+      "en": "Fri to Sat (continuous)",
+      "ar": "فترة متواصلة من الجمعة إلى السبت",
+      "ru": "Пт–сб (непрерывно)",
+      "am": "ከዓርብ እስከ ቅዳሜ የማይቋረጥ ጊዜ",
+      "fr": "Ven. à sam. (en continu)"
+    },
+    "custom.weekend_hint": {
+      "he": "בחרו את שעת ההתחלה ביום שישי ואת שעת הסיום בשבת. מחוץ לחלון חל התעריף המפוקח, אלא אם הוזן תעריף אחר.",
+      "en": "Choose a start time on Friday and an end time on Saturday. Outside this window, the regulated rate applies unless you enter a different one.",
+      "ar": "اختر وقت البدء يوم الجمعة ووقت الانتهاء يوم السبت. خارج هذه الفترة تُطبّق التعرفة المنظمة ما لم تُدخل سعرًا آخر.",
+      "ru": "Укажите время начала в пятницу и время окончания в субботу. Вне периода действует регулируемый тариф, если не указан другой.",
+      "am": "የመነሻውን ሰዓት ዓርብ፣ የማብቂያውን ሰዓት ቅዳሜ ይምረጡ። ከዚህ ጊዜ ውጭ ሌላ ተመን ካላስገቡ መደበኛው ተመን ይሠራል።",
+      "fr": "Choisissez une heure de début le vendredi et une heure de fin le samedi. Hors créneau, le tarif réglementé s’applique sauf si vous en saisissez un autre."
     },
     "custom.start": {
       "he": "שעת התחלה",
@@ -2060,6 +2084,14 @@ export const I18N = {
       "ru": "Выберите разные времена начала и окончания.",
       "am": "የተለያዩ መጀመሪያና ማብቂያ ሰዓቶች ይምረጡ።",
       "fr": "Choisissez des heures de début et de fin différentes."
+    },
+    "custom.error_weekend": {
+      "he": "בחרו שעת התחלה ביום שישי ושעת סיום בשבת.",
+      "en": "Choose a Friday start time and a Saturday end time.",
+      "ar": "اختر وقت بدء يوم الجمعة ووقت انتهاء يوم السبت.",
+      "ru": "Укажите время начала в пятницу и время окончания в субботу.",
+      "am": "የዓርብ መነሻ ሰዓትና የቅዳሜ ማብቂያ ሰዓት ይምረጡ።",
+      "fr": "Choisissez une heure de début le vendredi et une heure de fin le samedi."
     },
     "custom.outside": {
       "he": "מחיר מחוץ לשעות (₪ לקוט״ש, לא חובה)",

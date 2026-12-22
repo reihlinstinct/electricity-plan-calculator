@@ -58,6 +58,18 @@ try {
       await page.click('#customUse');
       if (!(await page.locator('#customReport').textContent()).includes('23:00')) throw new Error('missing printable terms');
       const timedFindings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
+      const overnightHint = await page.locator('#customWindowHint').textContent();
+      await page.selectOption('#customDays', 'fri-sat');
+      const weekendHint = await page.locator('#customWindowHint').textContent();
+      if (!weekendHint || weekendHint === overnightHint) throw new Error('weekend timing not explained');
+      await page.fill('#customStart', '12:00');
+      await page.fill('#customEnd', '12:00');
+      await page.click('#customUse');
+      const weekendLabel = await page.locator('#customDays option:checked').textContent();
+      if (!(await page.locator('#customReport').textContent()).includes(weekendLabel) ||
+          await page.locator('#customEnd').getAttribute('aria-invalid') !== null) throw new Error('weekend terms not applied');
+      const weekendFindings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
+      states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan-weekend', ...summarize(weekendFindings) });
       if (failed) throw new Error('custom form made an unexpected request');
       states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan-overnight', ...summarize(timedFindings) });
       states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan', ...summarize(customFindings) });

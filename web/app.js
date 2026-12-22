@@ -1,5 +1,5 @@
 import { TARIFFS } from './tariffs-data.js';
-import { parseCsv, summarize, rankPlans, buildInsights, validateCustomPlan, customPlanLabel } from './calc.js';
+import { parseCsv, summarize, rankPlans, cheapestSupplierSignup, buildInsights, validateCustomPlan, customPlanLabel } from './calc.js';
 import { t, applyI18n, amountLocale } from './i18n.js';
 import { buildXlsx, pngFromCanvas, downloadXlsx } from './xlsx.js';
 
@@ -7,6 +7,7 @@ applyI18n();
 
 const $ = id => document.getElementById(id);
 const nis = v => `${Math.round(v).toLocaleString(amountLocale())} ₪`;
+const catalogNote = () => TARIFFS.comparison_note_key ? t(TARIFFS.comparison_note_key, { date: TARIFFS.retrieved }) : '';
 
 function showFileName() {
   const f = $('csv').files[0];
@@ -54,7 +55,9 @@ function customTermsRows(p) {
   if (terms.window) {
     rows.push([t('custom.start'), clock(terms.window.start)], [t('custom.end'), clock(terms.window.end)],
       [t('custom.outside_effective'), terms.effectiveOutsideRate]);
-    if (terms.window.start > terms.window.end) rows.push([t('custom.window_hint'), null]);
+    if (terms.dayRule !== 'fri-sat' && terms.window.start > terms.window.end) {
+      rows.push([t('custom.window_hint'), null]);
+    }
   }
   return rows;
 }
@@ -144,8 +147,8 @@ function renderAnalysis(intervals) {
       gasCustomer: $('gasCustomer').checked,
       hotCustomer: $('hotCustomer').checked,
     };
-    const ranked = rankPlans(intervals, { ...opts, customPlan });
     const selection = $('currentPlan').value;
+    const ranked = rankPlans(intervals, { ...opts, customPlan, currentLabel: selection });
     const current = selection === customValue ? ranked.find(p => p.kind === 'custom')
       : selection ? ranked.find(p => p.kind !== 'custom' && p.label === selection) : null;
     const currentLabel = current?.label ?? null;
@@ -178,6 +181,8 @@ function renderAnalysis(intervals) {
       const p = document.createElement('p'); p.appendChild(b); note.appendChild(p);
     }
     $('plansNote').textContent = t('app.plans_note');
+    $('catalogTerms').hidden = !TARIFFS.comparison_note_key;
+    $('catalogTermsNote').textContent = catalogNote();
     const manual = $('customReport');
     const terms = customTermsRows(ranked.find(p => p.kind === 'custom'));
     manual.hidden = !terms.length;
@@ -185,10 +190,10 @@ function renderAnalysis(intervals) {
     manual.textContent = terms.map(([label, value]) => value === null ? label
       : `${label}: ${typeof value === 'number' ? describe.format(value) : value}`).join(' · ');
 
-    // single signup link: the cheapest ranked supplier plan only
+    // Single verified signup link for the cheapest available supplier only.
     const signupEl = $('signupLink');
     signupEl.innerHTML = '';
-    const best = ranked.find(p => p.plan && p.plan.signup_url);
+    const best = cheapestSupplierSignup(ranked);
     if (best) {
       const p = document.createElement('p');
       const a = document.createElement('a');
@@ -322,6 +327,8 @@ function renderCustomControls() {
   $('customStartField').hidden = $('customEndField').hidden = $('customOutsideField').hidden = $('customDays').value === 'always';
   $('customRemove').hidden = !customPlan;
   $('customWindowHint').hidden = $('customDays').value === 'always';
+  $('customWindowHint').textContent = t($('customDays').value === 'fri-sat' ?
+    'custom.weekend_hint' : 'custom.window_hint');
   const fields = customErrorFields[customError] ?? [];
   for (const id of Object.values(customErrorFields).flat()) {
     const el = $(id);
@@ -333,7 +340,10 @@ function renderCustomControls() {
     else el.removeAttribute('aria-invalid');
   }
   const messages = [];
-  if (customError) messages.push(t('custom.error_' + customError));
+  if (customError) {
+    const key = customError === 'window' && $('customDays').value === 'fri-sat' ? 'weekend' : customError;
+    messages.push(t('custom.error_' + key));
+  }
   if (customPlan) messages.push(t(customError ? 'custom.still_applied' : 'custom.applied', { name: customPlan.name }));
   $('customStatus').textContent = messages.join(' ');
 }
@@ -385,6 +395,7 @@ $('exportXlsx').addEventListener('click', () => {
     [t('app.col_annual'), n(lastRanked[0].annual)],
     [t('app.col_saving'), n(lastRanked[0].saving)],
     [t('app.plans_note'), null],
+    ...(catalogNote() ? [[catalogNote(), null]] : []),
     ...customTermsRows(lastRanked.find(p => p.kind === 'custom')),
   ];
   const hourlyRows = [[t('export.col_hour'), t('export.col_avg_kwh')],

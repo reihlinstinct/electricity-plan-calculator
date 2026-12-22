@@ -113,21 +113,29 @@ export function taozRate(when, taoz) {
 }
 
 // --- plan costs ---
+const fridayToSaturday = (day, mins, start, end) => (day === 5 && mins >= start) || (day === 6 && mins < end);
+
 export function planApplies(plan, when) {
   const w = plan.window;
   if (!w) return true;
-  const day = when.getDay();
-  if (w.days === 'sun-thu' && !(day >= 0 && day <= 4)) return false;
-  if (w.days === 'fri-sat' && !(day === 5 || day === 6)) return false;
+  const excluded = TARIFFS.supplier_holiday_calendars?.[plan.holiday_calendar] || [];
+  if (excluded.length && excluded.includes(dateKey(when))) return false;
   const [sh, sm] = w.start.split(':').map(Number);
   const [eh, em] = w.end.split(':').map(Number);
   const start = sh * 60 + sm, end = eh * 60 + em, mins = when.getHours() * 60 + when.getMinutes();
-  if (start === end) return true; // all day
-  if (start < end) return mins >= start && mins < end;
-  return mins >= start || mins < end; // overnight window
+  const day = when.getDay();
+  if (w.days === 'fri-sat') return fridayToSaturday(day, mins, start, end);
+  const duration = (end - start + 1440) % 1440 || 1440;
+  const offset = (mins - start + 1440) % 1440;
+  const usesPreviousDay = mins < start;
+  const startDay = usesPreviousDay ? (day + 6) % 7 : day;
+  if (offset >= duration || (w.days === 'sun-thu' && startDay > 4)) return false;
+  if (!usesPreviousDay || !excluded.length) return true;
+  const openingDay = new Date(when.getFullYear(), when.getMonth(), when.getDate() - 1);
+  return !excluded.includes(dateKey(openingDay));
 }
 
-const CUSTOM_DAYS = { all: [0, 1, 2, 3, 4, 5, 6], 'sun-thu': [0, 1, 2, 3, 4], 'fri-sat': [5, 6] };
+const CUSTOM_DAYS = { all: [0, 1, 2, 3, 4, 5, 6], 'sun-thu': [0, 1, 2, 3, 4] };
 const timeMinutes = value => /^[0-2][0-9]:[0-5][0-9]$/.test(value) && value < '24:00'
   ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3)) : null;
 
@@ -149,16 +157,20 @@ export function validateCustomPlan({ name = '', mode, amount, fixed, fixedMode =
   if (fixed === null || !['extra', 'total'].includes(fixedMode)) return { error: 'fixed' };
   if (days === 'always') return { name, mode, amount, fixed, fixedMode, dayRule: days, window: null };
   start = timeMinutes(start); end = timeMinutes(end);
-  if (!Object.hasOwn(CUSTOM_DAYS, days) || start === null || end === null || start === end) return { error: 'window' };
+  const weekend = days === 'fri-sat';
+  if ((!weekend && !Object.hasOwn(CUSTOM_DAYS, days)) || start === null || end === null ||
+      (!weekend && start === end)) return { error: 'window' };
   const outsidePrice = String(outside ?? '').trim() === '' ? undefined : money(outside, 100);
   if (outsidePrice === null) return { error: 'outside' };
-  return { name, mode, amount, fixed, fixedMode, dayRule: days, outsidePrice, window: { days: CUSTOM_DAYS[days], start, end } };
+  return { name, mode, amount, fixed, fixedMode, dayRule: days, outsidePrice, window: { rule: days, start, end } };
 }
 
 function customPriceApplies(window, when) {
   if (!window) return true;
-  const { days, start, end } = window;
+  const { rule, start, end } = window;
   const min = when.getHours() * 60 + when.getMinutes(), day = when.getDay();
+  if (rule === 'fri-sat') return fridayToSaturday(day, min, start, end);
+  const days = CUSTOM_DAYS[rule];
   if (start < end) return days.includes(day) && min >= start && min < end;
   // An overnight offer belongs to the day it starts, including after midnight.
   return (min >= start && days.includes(day)) || (min < end && days.includes((day + 6) % 7));
@@ -182,12 +194,14 @@ export function rankPlans(intervals, opts = {}) {
   const taozAnnual = ann(taozEnergy) + taozFixed;
   out.push({ label: t('plan.taoz_label'), kind: 'taoz', annual: taozAnnual, saving: flatAnnual - taozAnnual });
   for (const p of TARIFFS.supplier_plans) {
+    const label = `${p.supplier} - ${p.plan}`;
+    if (p.current_only && label !== opts.currentLabel) continue;
     if (p.meter === 'smart' && opts.smartMeter === false) continue;
     if (p.requires_gas_customer && opts.gasCustomer !== true) continue;
     if (p.requires_hot_customer && opts.hotCustomer !== true) continue;
     const cost = intervals.reduce((s, i) => s + i.kwh * flat * (planApplies(p, i.start) ? 1 - p.discount : 1), 0);
-    const annual = ann(cost) + iecFixed;
-    out.push({ label: `${p.supplier} - ${p.plan}`, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
+    const annual = ann(cost) + iecFixed + (p.extra_fee_monthly_incl_vat || 0) * 12;
+    out.push({ label, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
   }
   const custom = opts.customPlan;
   if (custom) {
@@ -201,6 +215,12 @@ export function rankPlans(intervals, opts = {}) {
   }
   out.sort((a, b) => a.annual - b.annual);
   return out;
+}
+
+// Do not call a more expensive supplier "cheapest" just because it has a link.
+export function cheapestSupplierSignup(ranked) {
+  const cheapest = ranked.find(p => p.kind === 'supplier' && !p.plan.current_only);
+  return cheapest?.plan.signup_verified && cheapest.plan.signup_url?.startsWith('https://') ? cheapest : null;
 }
 
 // --- insights (descriptive, CSV-only; appliances are probabilistic load signatures) ---
