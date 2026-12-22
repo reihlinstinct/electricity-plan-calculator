@@ -55,8 +55,13 @@ check('Bezeq excludes Independence Day and eve', !planApplies(holidayDay, local(
 const family = plan('סלקום אנרג׳י', 'Family Plus');
 check('Cellcom Family Plus includes Saturday up to 20:00', family.discount === 0.12 &&
   planApplies(family, local(26, 14)) && !planApplies(family, local(26, 20)));
+const bezeqNight = plan('בזק energy', 'חוסכים חכם בלילה');
+check('Bezeq excludes both holiday civil dates and the tails of holiday opening nights',
+  !planApplies(bezeqNight, local(22, 5, 0, 3)) && !planApplies(bezeqNight, local(2, 23, 0, 3)) &&
+  !planApplies(bezeqNight, local(3, 5, 0, 3)) && planApplies(bezeqNight, local(24, 5, 0, 3)));
 const legacyLabel = 'סלקום אנרג׳י - חסכון למשפחות';
 check('legacy family appears only when selected, with no signup', !ranked.some(p => p.label === legacyLabel) &&
+  !rankPlans(intervals, { currentLabel: 'חסכון למשפחות' }).some(p => p.label === legacyLabel) &&
   rankPlans(intervals, { currentLabel: legacyLabel }).some(p => p.label === legacyLabel && !p.plan.signup_url));
 const verified = { kind: 'supplier', plan: { signup_url: 'https://example.invalid/verified', signup_verified: '2026-12-22' } };
 const unlinked = { kind: 'supplier', plan: {} };

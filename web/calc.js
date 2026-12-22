@@ -116,10 +116,8 @@ export function taozRate(when, taoz) {
 export function planApplies(plan, when) {
   const w = plan.window;
   if (!w) return true;
-  if (plan.holiday_calendar) {
-    const dayKey = dateKey(when);
-    if ((TARIFFS.supplier_holiday_calendars?.[plan.holiday_calendar] || []).includes(dayKey)) return false;
-  }
+  const excluded = TARIFFS.supplier_holiday_calendars?.[plan.holiday_calendar] || [];
+  if (excluded.length && excluded.includes(dateKey(when))) return false;
   const [sh, sm] = w.start.split(':').map(Number);
   const [eh, em] = w.end.split(':').map(Number);
   const start = sh * 60 + sm, end = eh * 60 + em, mins = when.getHours() * 60 + when.getMinutes();
@@ -127,8 +125,12 @@ export function planApplies(plan, when) {
   if (w.days === 'fri-sat') return (day === 5 && mins >= start) || (day === 6 && mins < end);
   const duration = (end - start + 1440) % 1440 || 1440;
   const offset = (mins - start + 1440) % 1440;
-  const startDay = mins < start ? (day + 6) % 7 : day;
-  return offset < duration && (w.days !== 'sun-thu' || startDay <= 4);
+  const usesPreviousDay = mins < start;
+  const startDay = usesPreviousDay ? (day + 6) % 7 : day;
+  if (offset >= duration || (w.days === 'sun-thu' && startDay > 4)) return false;
+  if (!usesPreviousDay || !excluded.length) return true;
+  const openingDay = new Date(when.getFullYear(), when.getMonth(), when.getDate() - 1);
+  return !excluded.includes(dateKey(openingDay));
 }
 
 export function rankPlans(intervals, opts = {}) {

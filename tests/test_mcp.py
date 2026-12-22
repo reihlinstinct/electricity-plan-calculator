@@ -106,6 +106,15 @@ def test_rank_plans_bad_current_plan():
     assert "current_plan" in result["content"][0]["text"]
 
 
+def test_mcp_legacy_requires_exact_current_label():
+    label = "סלקום אנרג׳י - חסכון למשפחות"
+    partial = call_tool("rank_plans", {"path": str(SAMPLE), "current_plan": "חסכון למשפחות"})
+    assert partial["isError"] is True
+    exact = call_tool("rank_plans", {"path": str(SAMPLE), "current_plan": label})
+    assert exact["isError"] is False
+    assert f"המסלול הנוכחי: {label}" in exact["content"][0]["text"]
+
+
 def test_explain_insights():
     result = call_tool("explain_insights", {"path": str(SAMPLE)})
     assert result["isError"] is False

@@ -16,8 +16,11 @@ def _intervals():
 
 def test_current_plan_marked_and_delta_shown():
     cat = load_catalog()
-    costs = rank_plans(_intervals(), cat, days=1, current_label="חסכון למשפחות")
-    text = format_ranking(costs, 1, cat, current_label="חסכון למשפחות")
+    legacy = next(p for p in cat.plans if p.current_only)
+    assert not any(c.label == legacy.label for c in rank_plans(_intervals(), cat, days=1, current_label=legacy.plan))
+    costs = rank_plans(_intervals(), cat, days=1, current_label=legacy.label)
+    assert "המסלול הנוכחי:" not in format_ranking(costs, 1, cat, current_label=legacy.plan)
+    text = format_ranking(costs, 1, cat, current_label=legacy.label)
     assert "<<< המסלול הנוכחי" in text
     assert "המסלול הנוכחי: סלקום אנרג׳י - חסכון למשפחות" in text
     assert "מול המסלול הנוכחי" in text
@@ -45,6 +48,17 @@ def test_ambiguous_label_errors(tmp_path, capsys):
     rc = cli.main(["plans", str(csv), "--current-plan", "סלקום"])
     assert rc == 2
     assert "ambiguous" in capsys.readouterr().err
+
+
+def test_legacy_requires_exact_label_and_active_partial_still_works(tmp_path, capsys):
+    csv = tmp_path / "x.csv"
+    csv.write_bytes('\ufeff"00-00000001","צריכה","04/10/2026","00:00",0.1,0\n'.encode("utf-8"))
+    legacy = next(p for p in load_catalog().plans if p.current_only)
+    assert cli.main(["plans", str(csv), "--current-plan", legacy.plan]) == 2
+    assert "no plan matches" in capsys.readouterr().err
+    for query, label in [(legacy.label, legacy.label), ("חוסכים חכם 24/7", "בזק energy - חוסכים חכם 24/7")]:
+        assert cli.main(["plans", str(csv), "--current-plan", query]) == 0
+        assert f"המסלול הנוכחי: {label}" in capsys.readouterr().out
 
 
 def test_label_validated_before_csv_parse(capsys):

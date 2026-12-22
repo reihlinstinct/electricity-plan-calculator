@@ -137,6 +137,8 @@ def test_catalog_uses_bezeq_specific_holidays_and_cellcom_current_hours():
     assert day.applies(datetime(2026, 4, 23, 8))
     assert not night.applies(datetime(2026, 4, 22, 5))
     assert night.applies(datetime(2026, 4, 24, 5))
+    assert not night.applies(datetime(2026, 4, 2, 23))  # Passover opening date
+    assert not night.applies(datetime(2026, 4, 3, 5))  # Tail of the excluded opening night
     family = next(p for p in cat.plans if p.plan == "Family Plus")
     assert family.discount == 0.12
     assert family.applies(datetime(2026, 12, 26, 14))

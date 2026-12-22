@@ -50,7 +50,8 @@
     {
       "name": "Bezeq Energy smart-meter terms (named holiday exclusions)",
       "url": "https://www.bezeq.co.il/media/PDF/electricity_agreement_smart_meter.pdf",
-      "verified": "2026-12-22"
+      "verified": "2026-12-22",
+      "description": "The terms exclude named holidays and holiday eves but do not specify an overnight split. The model conservatively excludes both intervals on those dates and the after-midnight tails of windows opened on those dates."
     },
     {
       "name": "Cellcom Energy offers",

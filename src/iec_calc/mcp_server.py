@@ -72,7 +72,7 @@ TOOLS = [
                 "smart_meter": {"type": "boolean", "default": True},
                 "current_plan": {
                     "type": "string",
-                    "description": "Substring of the user's current plan label, to mark it in the ranking.",
+                    "description": "Current plan label (substring allowed for active plans only).",
                 },
             },
             "required": ["path"],
@@ -157,12 +157,12 @@ def _call_tool(name: str, arguments: dict) -> dict:
     if name == "rank_plans":
         current = args.get("current_plan")
         if current:
-            labels = [cost.FLAT_LABEL, cost.TAOZ_LABEL] + [p.label for p in catalog.plans]
-            matches = [lbl for lbl in labels if current in lbl]
+            matches = cost.current_plan_matches(catalog, current)
             if len(matches) != 1:
                 raise ValueError(
                     f"current_plan must match exactly one plan label ({len(matches)} matches for {current!r})"
                 )
+            current = matches[0]
         customer = cost.Customer(
             smart_meter=args.get("smart_meter", True),
             gas_customer=args.get("gas", False),

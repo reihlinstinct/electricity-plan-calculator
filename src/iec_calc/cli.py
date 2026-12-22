@@ -78,7 +78,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
             help="include HOT/NEXT-customer-only plans; excluded by default",
         )
         sp.add_argument(
-            "--current-plan", metavar="LABEL", help="label (or substring) of your current plan, to show savings vs it"
+            "--current-plan", metavar="LABEL", help="current plan label (substring allowed for active plans only)"
         )
 
     p = sub.add_parser("plans", help="rank all electricity plans by annual cost on your data")
@@ -136,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
         catalog = tariffs.load_catalog(args.tariffs)
         if args.current_plan:
             labels = [cost.flat_label(), cost.taoz_label()] + [p.label for p in catalog.plans]
-            matches = [lbl for lbl in labels if args.current_plan in lbl]
+            matches = cost.current_plan_matches(catalog, args.current_plan)
             if len(matches) != 1:
                 valid = "\n".join(f"  {lbl}" for lbl in labels)
                 reason = (
@@ -146,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 print(f"error: {reason}. valid labels:\n{valid}", file=sys.stderr)
                 return 2
+            args.current_plan = matches[0]
     try:
         intervals = csv_parser.parse(args.csv)
     except (OSError, ValueError) as exc:

@@ -62,7 +62,7 @@ def format_ranking(
     ]
     current = None
     if current_label:
-        current = next((c for c in costs if current_label in c.label), None)
+        current = next((c for c in costs if current_label == c.label), None)
     for i, c in enumerate(costs, 1):
         marker = _t("report.best_marker") if i == 1 else ""
         if current is not None and c.label == current.label:

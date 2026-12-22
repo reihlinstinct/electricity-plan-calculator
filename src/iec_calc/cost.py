@@ -49,6 +49,14 @@ FLAT_LABEL = flat_label()
 TAOZ_LABEL = taoz_label()
 
 
+def current_plan_matches(catalog: Catalog, query: str) -> list[str]:
+    """Prefer an exact label, allowing partial searches for active plans only."""
+    active = [flat_label(), taoz_label()] + [p.label for p in catalog.plans if not p.current_only]
+    exact = [label for label in active if query == label]
+    exact.extend(p.label for p in catalog.plans if p.current_only and query == p.label)
+    return exact or [label for label in active if query in label]
+
+
 @dataclass(frozen=True)
 class PlanCost:
     label: str
@@ -121,7 +129,7 @@ def rank_plans(
         ),
     )
     for plan in catalog.plans:
-        if plan.current_only and (not current_label or current_label not in plan.label):
+        if plan.current_only and current_label != plan.label:
             continue
         if not plan_available(plan, customer):
             log.debug("plan %s excluded by eligibility flags", plan.label)

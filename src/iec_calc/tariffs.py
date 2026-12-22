@@ -61,7 +61,8 @@ class Window:
         else:
             anchor = when.date() - timedelta(days=1)
             offset = minutes + 1440 - self.start
-        if offset >= duration:
+        # Do not assume a discount for a holiday opening night or a holiday interval.
+        if offset >= duration or anchor in excluded_dates:
             return False
         if self.days == "all":
             return True
