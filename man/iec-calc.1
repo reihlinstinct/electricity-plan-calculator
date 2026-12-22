@@ -73,9 +73,10 @@ Opt in to gas-customer-only plans (Amisragas); excluded by default.
 Opt in to HOT/NEXT-customer-only plans; excluded by default.
 .TP
 .BI "--current-plan " LABEL
-Mark the plan whose label contains LABEL as your current plan and state the
-top plan's annual saving versus it. Must match exactly one plan, including
-the regulated options (flat tariff, Taoz); validated before the CSV is read.
+Mark your current plan and show the top plan's annual savings against it.
+An exact label takes priority. A unique fragment is accepted for active plans,
+including the regulated flat tariff and Taoz. Legacy plans require the full
+label. The label is validated before the CSV is read.
 .TP
 .B --weather
 Correlate daily consumption with temperature (Open-Meteo archive API).
