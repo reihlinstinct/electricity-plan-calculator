@@ -41,7 +41,7 @@ def test_ranking_sorted_and_marks_recommendation(two_days):
     cat = load_catalog()
     ranked = rank_plans(two_days, cat, days=2)
     assert ranked == sorted(ranked, key=lambda c: c.annual_cost)
-    assert len(ranked) == 20  # 18 unconditional supplier plans + flat + taoz (gas/HOT opt-in)
+    assert len(ranked) == 23  # 21 current unconditional offers + flat and Taoz
     flat = next(c for c in ranked if c.kind == "flat")
     assert flat.savings_vs_flat_annual == 0.0
     best = ranked[0]
@@ -68,3 +68,14 @@ def test_ranking_three_phase(two_days):
     ranked3 = rank_plans(two_days, cat, days=2, phase="three")
     flat3 = next(c for c in ranked3 if c.kind == "flat")
     assert abs(flat3.annual_cost - (flat_cost(two_days, cat.flat_rate) / 2 * 365 + 27.09 * 12 * 1.18)) < 0.01
+
+
+def test_pazgas_fee_and_current_only_cellcom(two_days):
+    cat = load_catalog()
+    ranked = rank_plans(two_days, cat, days=2)
+    pazgas = next(p for p in ranked if "פזגז" in p.label)
+    expected_discount = flat_cost(two_days, cat.flat_rate) / 2 * 365 * 0.06
+    assert abs(pazgas.savings_vs_flat_annual - (expected_discount - 12 * 2.90)) < 1e-9
+    legacy = next(p for p in cat.plans if p.current_only)
+    assert legacy.label not in {p.label for p in ranked}
+    assert legacy.label in {p.label for p in rank_plans(two_days, cat, days=2, current_label=legacy.label)}

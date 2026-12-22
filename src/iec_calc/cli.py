@@ -164,7 +164,9 @@ def main(argv: list[str] | None = None) -> int:
             hot_customer=args.hot_customer,
         )
         log.debug("customer eligibility: %s", customer)
-        costs = cost.rank_plans(intervals, catalog, summary.days, phase=args.phase, customer=customer)
+        costs = cost.rank_plans(
+            intervals, catalog, summary.days, phase=args.phase, customer=customer, current_label=args.current_plan
+        )
         excluded = cost.unavailable_plans(catalog, customer)
         out.append(report.format_ranking(costs, summary.days, catalog, excluded, args.current_plan))
     if args.command == "report":

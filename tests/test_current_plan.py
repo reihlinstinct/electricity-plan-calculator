@@ -16,7 +16,7 @@ def _intervals():
 
 def test_current_plan_marked_and_delta_shown():
     cat = load_catalog()
-    costs = rank_plans(_intervals(), cat, days=1)
+    costs = rank_plans(_intervals(), cat, days=1, current_label="חסכון למשפחות")
     text = format_ranking(costs, 1, cat, current_label="חסכון למשפחות")
     assert "<<< המסלול הנוכחי" in text
     assert "המסלול הנוכחי: סלקום אנרג׳י - חסכון למשפחות" in text
@@ -81,5 +81,5 @@ def test_current_plan_top_ranked_message():
 def test_current_plan_excluded_notice():
     cat = load_catalog()
     costs = rank_plans(_intervals(), cat, days=1, customer=Customer(gas_customer=False))
-    text = format_ranking(costs, 1, cat, current_label="אמישראגז")
+    text = format_ranking(costs, 1, cat, current_label="אמישראגז חשמל - אמישראגז חשמל")
     assert "לא נכלל בדירוג עקב דגלי הזכאות" in text

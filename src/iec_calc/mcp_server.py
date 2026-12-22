@@ -174,6 +174,7 @@ def _call_tool(name: str, arguments: dict) -> dict:
             summary.days,
             phase=args.get("phase", "single"),
             customer=customer,
+            current_label=current,
         )
         excluded = cost.unavailable_plans(catalog, customer)
         return _text_result(report.format_ranking(costs, summary.days, catalog, excluded, current))

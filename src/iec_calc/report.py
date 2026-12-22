@@ -77,6 +77,7 @@ def format_ranking(
         _t("report.costs_include_fixed"),
         _t("report.taoz_fixed_higher", fee=f"{catalog.taoz.fixed_fee_monthly_pre_vat:.2f}"),
         _t("report.smart_meter_required"),
+        *([_t(catalog.comparison_note_key, date=catalog.retrieved)] if catalog.comparison_note_key else []),
     ]
     if current is not None:
         best = costs[0]

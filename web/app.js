@@ -7,6 +7,7 @@ applyI18n();
 
 const $ = id => document.getElementById(id);
 const nis = v => `${Math.round(v).toLocaleString(amountLocale())} ₪`;
+const catalogNote = () => TARIFFS.comparison_note_key ? t(TARIFFS.comparison_note_key, { date: TARIFFS.retrieved }) : '';
 
 function showFileName() {
   const f = $('csv').files[0];
@@ -115,8 +116,8 @@ function renderAnalysis(intervals) {
       gasCustomer: $('gasCustomer').checked,
       hotCustomer: $('hotCustomer').checked,
     };
-    const ranked = rankPlans(intervals, opts);
     const currentLabel = $('currentPlan').value || null;
+    const ranked = rankPlans(intervals, { ...opts, currentLabel });
     const current = currentLabel ? ranked.find(p => p.label === currentLabel) : null;
 
     $('plansCard').style.display = '';
@@ -147,6 +148,8 @@ function renderAnalysis(intervals) {
       const p = document.createElement('p'); p.appendChild(b); note.appendChild(p);
     }
     $('plansNote').textContent = t('app.plans_note');
+    $('catalogTerms').hidden = !TARIFFS.comparison_note_key;
+    $('catalogTermsNote').textContent = catalogNote();
 
     // single signup link: the cheapest ranked supplier plan only
     const signupEl = $('signupLink');
@@ -294,6 +297,7 @@ $('exportXlsx').addEventListener('click', () => {
     [t('app.col_annual'), n(lastRanked[0].annual)],
     [t('app.col_saving'), n(lastRanked[0].saving)],
     [t('app.plans_note'), null],
+    ...(catalogNote() ? [[catalogNote(), null]] : []),
   ];
   const hourlyRows = [[t('export.col_hour'), t('export.col_avg_kwh')],
     ...[...Array(24).keys()].map(h => [`${String(h).padStart(2, '0')}:00`, n(sum.hourlyAvg[h])])];

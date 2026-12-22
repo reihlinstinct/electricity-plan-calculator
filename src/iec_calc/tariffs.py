@@ -40,7 +40,7 @@ def is_workday(d: date, holidays: frozenset[date] = frozenset()) -> bool:
 class Window:
     """A discount/peak window: day rule plus [start, end) minutes, possibly wrapping midnight."""
 
-    days: str  # "all" or "sun-thu"
+    days: str  # "all", "sun-thu", or "fri-sat" (one continuous Friday–Saturday block)
     start: int  # minutes from midnight
     end: int
 
@@ -48,8 +48,13 @@ class Window:
     def from_dict(cls, d: dict) -> Window:
         return cls(days=d["days"], start=_hhmm(d["start"]), end=_hhmm(d["end"]))
 
-    def contains(self, when: datetime) -> bool:
+    def contains(self, when: datetime, excluded_dates: frozenset[date] = frozenset()) -> bool:
+        if when.date() in excluded_dates:
+            return False
         minutes = when.hour * 60 + when.minute
+        if self.days == "fri-sat":
+            # A single block: Friday from start, then Saturday until end.
+            return (when.weekday() == 4 and minutes >= self.start) or (when.weekday() == 5 and minutes < self.end)
         duration = (self.end - self.start) % 1440 or 1440
         if minutes >= self.start:
             anchor, offset = when.date(), minutes - self.start
@@ -75,9 +80,12 @@ class SupplierPlan:
     verified: str
     requires_gas_customer: bool = False
     requires_hot_customer: bool = False
+    current_only: bool = False
+    extra_fee_monthly_incl_vat: float = 0.0
+    excluded_dates: frozenset[date] = field(default_factory=frozenset)
 
     def applies(self, when: datetime) -> bool:
-        return self.window is None or self.window.contains(when)
+        return self.window is None or self.window.contains(when, self.excluded_dates)
 
     @property
     def label(self) -> str:
@@ -131,6 +139,7 @@ class Catalog:
     plans: tuple[SupplierPlan, ...]
     sources: tuple[dict, ...]
     retrieved: str
+    comparison_note_key: str = ""
 
     def fixed_fee_annual(self, phase: str = "single", taoz: bool = False) -> float:
         """Annual fixed fee incl. VAT for a meter phase ('single'/'three')."""
@@ -155,6 +164,10 @@ def load_catalog(path: str | Path | None = None) -> Catalog:
         )
         for name, s in raw["taoz"]["seasons"].items()
     )
+    supplier_calendars = {
+        key: frozenset(date.fromisoformat(d) for d in days)
+        for key, days in raw.get("supplier_holiday_calendars", {}).items()
+    }
     plans = tuple(
         SupplierPlan(
             supplier=sp["supplier"],
@@ -165,6 +178,9 @@ def load_catalog(path: str | Path | None = None) -> Catalog:
             eligibility=sp.get("eligibility", ""),
             requires_gas_customer=sp.get("requires_gas_customer", False),
             requires_hot_customer=sp.get("requires_hot_customer", False),
+            current_only=sp.get("current_only", False),
+            extra_fee_monthly_incl_vat=sp.get("extra_fee_monthly_incl_vat", 0.0),
+            excluded_dates=supplier_calendars[sp["holiday_calendar"]] if sp.get("holiday_calendar") else frozenset(),
             source=sp["source"],
             verified=sp["verified"],
         )
@@ -184,4 +200,5 @@ def load_catalog(path: str | Path | None = None) -> Catalog:
         plans=plans,
         sources=tuple(raw.get("sources", [])),
         retrieved=raw.get("retrieved", ""),
+        comparison_note_key=raw.get("comparison_note_key", ""),
     )

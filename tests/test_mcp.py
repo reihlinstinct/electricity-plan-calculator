@@ -90,14 +90,14 @@ def test_rank_plans_matches_cli():
     text = result["content"][0]["text"]
     assert text in cli_out  # same engine, same ranking
     ranked = [ln for ln in text.splitlines() if " | " in ln]
-    assert not any("אמישראגז" in ln for ln in ranked)  # conditional plans off by default
+    assert not any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked)  # conditional plans off by default
 
 
 def test_rank_plans_opt_in_flags():
     result = call_tool("rank_plans", {"path": str(SAMPLE), "gas": True})
     text = result["content"][0]["text"]
     ranked = [ln for ln in text.splitlines() if " | " in ln]
-    assert any("אמישראגז" in ln for ln in ranked)
+    assert any("אמישראגז חשמל - אמישראגז חשמל" in ln for ln in ranked)
 
 
 def test_rank_plans_bad_current_plan():
