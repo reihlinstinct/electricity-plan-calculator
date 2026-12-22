@@ -1,5 +1,5 @@
 import { TARIFFS } from './tariffs-data.js';
-import { parseCsv, summarize, rankPlans, buildInsights } from './calc.js';
+import { parseCsv, summarize, rankPlans, cheapestSupplierSignup, buildInsights } from './calc.js';
 import { t, applyI18n, amountLocale } from './i18n.js';
 import { buildXlsx, pngFromCanvas, downloadXlsx } from './xlsx.js';
 
@@ -151,10 +151,10 @@ function renderAnalysis(intervals) {
     $('catalogTerms').hidden = !TARIFFS.comparison_note_key;
     $('catalogTermsNote').textContent = catalogNote();
 
-    // single signup link: the cheapest ranked supplier plan only
+    // Single verified signup link for the cheapest available supplier only.
     const signupEl = $('signupLink');
     signupEl.innerHTML = '';
-    const best = ranked.find(p => p.plan && p.plan.signup_url);
+    const best = cheapestSupplierSignup(ranked);
     if (best) {
       const p = document.createElement('p');
       const a = document.createElement('a');

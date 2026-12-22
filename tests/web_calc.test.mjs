@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { intervalHours, parseCsv, summarize, rankPlans, planApplies, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
+import { intervalHours, parseCsv, summarize, rankPlans, planApplies, cheapestSupplierSignup, detectAppliances, buildInsights, sunsetLocalMinutes } from '../web/calc.js';
 import { I18N } from '../web/i18n-data.js';
 import { defaultLang } from '../web/i18n.js';
 
@@ -58,6 +58,14 @@ check('Cellcom Family Plus includes Saturday up to 20:00', family.discount === 0
 const legacyLabel = 'סלקום אנרג׳י - חסכון למשפחות';
 check('legacy family appears only when selected, with no signup', !ranked.some(p => p.label === legacyLabel) &&
   rankPlans(intervals, { currentLabel: legacyLabel }).some(p => p.label === legacyLabel && !p.plan.signup_url));
+const verified = { kind: 'supplier', plan: { signup_url: 'https://example.invalid/verified', signup_verified: '2026-12-22' } };
+const unlinked = { kind: 'supplier', plan: {} };
+const unverified = { kind: 'supplier', plan: { signup_url: 'https://example.invalid/unverified' } };
+const legacy = { kind: 'supplier', plan: { ...verified.plan, current_only: true } };
+check('signup CTA ignores a regulated, custom or historical result and uses the cheapest eligible supplier',
+  cheapestSupplierSignup([{ kind: 'taoz' }, { kind: 'custom' }, legacy, verified]) === verified);
+check('signup CTA never falls through to second place if cheapest has no verified link',
+  cheapestSupplierSignup([unlinked, verified]) === null && cheapestSupplierSignup([unverified, verified]) === null);
 const paz = ranked.find(p => p.plan?.supplier === 'פזגז');
 check('Pazgas 6% less ₪2.90/month', Math.abs(paz.saving - (sum.total / sum.days * 365 * 0.6352 * 0.06 - 2.90 * 12)) < 1e-8);
 

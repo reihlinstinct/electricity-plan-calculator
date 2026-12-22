@@ -160,6 +160,12 @@ export function rankPlans(intervals, opts = {}) {
   return out;
 }
 
+// Do not call a more expensive supplier "cheapest" just because it has a link.
+export function cheapestSupplierSignup(ranked) {
+  const cheapest = ranked.find(p => p.kind === 'supplier' && !p.plan.current_only);
+  return cheapest?.plan.signup_verified && cheapest.plan.signup_url?.startsWith('https://') ? cheapest : null;
+}
+
 // --- insights (descriptive, CSV-only; appliances are probabilistic load signatures) ---
 const MIN_EXCESS_KW = 0.15, HIGH_KW = 1.2;
 const WASHER_MIN = 45, WASHER_MAX = 180, OVEN_MIN = 20, OVEN_MAX = 150;
