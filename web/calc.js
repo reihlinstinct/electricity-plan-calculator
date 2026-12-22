@@ -150,7 +150,7 @@ export function validateCustomPlan({ name = '', mode, amount, fixed, fixedMode =
   };
   name = name.trim();
   if (!name || name.length > 80) return { error: 'name' };
-  if (mode !== 'rate' && mode !== 'discount') return { error: 'amount' };
+  if (!['rate', 'discount', 'taoz_discount'].includes(mode)) return { error: 'amount' };
   amount = money(amount, 100);
   if (amount === null) return { error: 'amount' };
   fixed = money(fixed, 100000);
@@ -205,10 +205,18 @@ export function rankPlans(intervals, opts = {}) {
   }
   const custom = opts.customPlan;
   if (custom) {
-    const price = custom.mode === 'rate' ? custom.amount : flat * (1 - custom.amount / 100);
-    const outside = custom.outsidePrice ?? flat;
-    const cost = intervals.reduce((s, i) => s + i.kwh * (customPriceApplies(custom.window, i.start) ? price : outside), 0);
-    const monthlyFixed = custom.fixed + (custom.fixedMode === 'total' ? 0 : iecFixed / 12);
+    const usesTaoz = custom.mode === 'taoz_discount';
+    const discountFactor = 1 - custom.amount / 100;
+    const price = usesTaoz ? null : custom.mode === 'rate' ? custom.amount : flat * discountFactor;
+    const outside = custom.outsidePrice ?? (usesTaoz ? null : flat);
+    const cost = intervals.reduce((s, i) => {
+      const inWindow = customPriceApplies(custom.window, i.start);
+      if (!usesTaoz) return s + i.kwh * (inWindow ? price : outside);
+      const baseline = taozRate(i.start, TARIFFS.taoz);
+      return s + i.kwh * (inWindow ? baseline * discountFactor : outside ?? baseline);
+    }, 0);
+    const regulatedFixed = usesTaoz ? taozFixed : iecFixed;
+    const monthlyFixed = custom.fixed + (custom.fixedMode === 'total' ? 0 : regulatedFixed / 12);
     const annual = ann(cost) + monthlyFixed * 12;
     out.push({ label: customPlanLabel(custom), kind: 'custom', annual, saving: flatAnnual - annual,
       terms: { ...custom, monthlyFixed, effectiveRate: price, effectiveOutsideRate: outside } });

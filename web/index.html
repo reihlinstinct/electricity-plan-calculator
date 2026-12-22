@@ -106,7 +106,8 @@
       <div class="opts">
         <label><span data-i18n="custom.name"></span><input id="customName" type="text" maxlength="80" dir="auto"></label>
         <label><span data-i18n="custom.mode"></span>
-          <select id="customMode"><option value="rate" data-i18n="custom.rate"></option><option value="discount" data-i18n="custom.discount"></option></select></label>
+          <select id="customMode" aria-describedby="customTaozHint"><option value="rate" data-i18n="custom.rate"></option><option value="discount" data-i18n="custom.discount"></option>
+            <option value="taoz_discount" data-i18n="custom.taoz_discount"></option></select></label>
         <label><span id="customAmountLabel" data-i18n="custom.rate"></span><input id="customAmount" type="text" inputmode="decimal" maxlength="14" aria-describedby="customExplanation customNumberHint"></label>
         <label><span data-i18n="custom.fixed_mode"></span><select id="customFixedMode" aria-describedby="customExplanation"><option value="extra" data-i18n="custom.fixed_extra"></option><option value="total" data-i18n="custom.fixed_total_mode"></option></select></label>
         <label><span data-i18n="custom.fixed"></span><input id="customFixed" type="text" inputmode="decimal" maxlength="14" aria-describedby="customExplanation customNumberHint"></label>
@@ -115,6 +116,7 @@
         <label id="customEndField" hidden><span data-i18n="custom.end"></span> <input id="customEnd" type="time" aria-describedby="customWindowHint"></label>
         <label id="customOutsideField" hidden><span data-i18n="custom.outside"></span><input id="customOutside" type="text" inputmode="decimal" maxlength="14" aria-describedby="customNumberHint customWindowHint"></label>
       </div>
+      <p class="muted" id="customTaozHint" data-i18n="custom.taoz_hint" hidden></p>
       <p class="muted" id="customNumberHint" data-i18n="custom.number_hint"></p>
       <p class="muted" id="customWindowHint" data-i18n="custom.window_hint"></p>
       <p class="custom-actions"><button type="button" id="customUse" data-i18n="custom.use"></button>
