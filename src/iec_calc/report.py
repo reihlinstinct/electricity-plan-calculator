@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .analysis import Summary
-from .cost import PlanCost
+from .cost import PlanCost, current_plan_matches
 from .i18n import t as _t
 from .insights import InsightsReport
 from .resources import resource_path
@@ -61,8 +61,11 @@ def format_ranking(
         "====================================================",
     ]
     current = None
+    label = None
     if current_label:
-        current = next((c for c in costs if current_label == c.label), None)
+        matches = current_plan_matches(catalog, current_label)
+        label = matches[0] if len(matches) == 1 else None
+        current = next((c for c in costs if label == c.label), None)
     for i, c in enumerate(costs, 1):
         marker = _t("report.best_marker") if i == 1 else ""
         if current is not None and c.label == current.label:
@@ -91,10 +94,8 @@ def format_ranking(
         else:
             lines.append(_t("report.switch_saves", best=best.label, amount=_nis(delta)))
     elif current_label:
-        lines += [
-            "",
-            _t("report.current_excluded", label=current_label),
-        ]
+        key = "report.current_excluded" if label is not None else "report.current_unresolved"
+        lines += ["", _t(key, label=label or current_label)]
     if excluded:
         lines += ["", _t("report.excluded_header")]
         lines += [f"  - {p.label} ({p.eligibility})" for p in excluded]

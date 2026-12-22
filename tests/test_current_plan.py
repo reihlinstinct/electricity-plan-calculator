@@ -19,7 +19,9 @@ def test_current_plan_marked_and_delta_shown():
     legacy = next(p for p in cat.plans if p.current_only)
     assert not any(c.label == legacy.label for c in rank_plans(_intervals(), cat, days=1, current_label=legacy.plan))
     costs = rank_plans(_intervals(), cat, days=1, current_label=legacy.label)
-    assert "המסלול הנוכחי:" not in format_ranking(costs, 1, cat, current_label=legacy.plan)
+    partial_report = format_ranking(costs, 1, cat, current_label=legacy.plan)
+    assert "לא ניתן לזהות מסלול נוכחי אחד" in partial_report
+    assert "עקב דגלי הזכאות" not in partial_report
     text = format_ranking(costs, 1, cat, current_label=legacy.label)
     assert "<<< המסלול הנוכחי" in text
     assert "המסלול הנוכחי: סלקום אנרג׳י - חסכון למשפחות" in text
@@ -32,6 +34,30 @@ def test_no_current_plan_keeps_old_output():
     text = format_ranking(costs, 1, cat)
     assert "המסלול הנוכחי" not in text
     assert "<<< הכי משתלם" in text
+
+
+def test_direct_report_marks_a_unique_active_fragment():
+    cat = load_catalog()
+    fragment = "חוסכים חכם 24/7"
+    costs = rank_plans(_intervals(), cat, days=1, current_label=fragment)
+    text = format_ranking(costs, 1, cat, current_label=fragment)
+    assert "המסלול הנוכחי: בזק energy - חוסכים חכם 24/7" in text
+
+
+def test_direct_report_distinguishes_unresolved_labels_from_known_exclusions():
+    cat = load_catalog()
+    costs = rank_plans(_intervals(), cat, days=1, customer=Customer(smart_meter=False))
+    for query in ("סלקום", "אין-כזה-מסלול"):
+        text = format_ranking(costs, 1, cat, current_label=query)
+        assert "<<< המסלול הנוכחי" not in text
+        assert "המסלול הנוכחי:" not in text
+        assert f"לא ניתן לזהות מסלול נוכחי אחד לפי התווית ('{query}')" in text
+        assert "עקב דגלי הזכאות" not in text
+
+    known_smart_plan = next(p for p in cat.plans if p.meter == "smart" and not p.current_only)
+    text = format_ranking(costs, 1, cat, current_label=known_smart_plan.label)
+    assert "עקב דגלי הזכאות" in text
+    assert "לא ניתן לזהות מסלול נוכחי אחד" not in text
 
 
 def test_unknown_label_errors_with_valid_list(tmp_path, capsys):

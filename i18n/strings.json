@@ -1372,6 +1372,14 @@
       "am": "ወደ {best} መቀየር በዓመት {amount} ይቆጥባል ከአሁኑ ዕቅድዎ ጋር ሲነጻጸር.",
       "fr": "Passer à {best} vous fait économiser {amount} par an par rapport à votre offre actuelle."
     },
+    "report.current_unresolved": {
+      "he": "שים לב: לא ניתן לזהות מסלול נוכחי אחד לפי התווית ('{label}').",
+      "en": "Note: the current plan label ('{label}') did not match exactly one plan.",
+      "ar": "ملاحظة: تسمية الخطة الحالية ('{label}') لا تطابق خطة واحدة فقط.",
+      "ru": "Примечание: название текущего плана ('{label}') не соответствует ровно одному плану.",
+      "am": "ማስታወሻ፦ የአሁኑ ዕቅድ ስም ('{label}') ከአንድ ብቻ ዕቅድ ጋር አልተዛመደም።",
+      "fr": "Remarque : le nom de l'offre actuelle ('{label}') ne correspond pas à une seule offre."
+    },
     "report.current_excluded": {
       "he": "שים לב: המסלול הנוכחי ('{label}') לא נכלל בדירוג עקב דגלי הזכאות שהוגדרו.",
       "en": "Note: the current plan ('{label}') is not included in the ranking because of the eligibility flags set.",

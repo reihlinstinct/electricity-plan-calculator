@@ -38,8 +38,9 @@ Try it on the synthetic sample: `iec-calc report data/sample_consumption.csv`
 - `--lang CODE` - output language, any code in the list under Translations below (default: the catalog's default language). The web page switches with `?lang=` instead
 - `--phase {single,three}` - meter phase for the fixed-fee calculation (default: single)
 - `--no-smart-meter` - exclude smart-meter plans; `--gas` / `--hot` - OPT IN to gas-customer (Amisragas) / HOT-customer plans (excluded by default)
-- `--current-plan LABEL` - mark your current plan (substring match; flat tariff and Taoz
-  labels work too) and see the top plan's saving versus it
+- `--current-plan LABEL` - mark your current plan and see the top plan's savings versus it.
+  An exact label takes priority. Unique fragments work for active plans, including the
+  flat tariff and Taoz; legacy plans require the full label.
 - `--weather` [--lat/--lon] - opt-in (off by default, makes a network call to Open-Meteo);
   an experimental temperature-sensitivity estimate only - never used in the plan ranking,
   plus a cooling/heating degree-day split with per-month attribution
