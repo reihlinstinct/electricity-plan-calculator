@@ -120,3 +120,25 @@ says whole-house data cannot separate AC from heating/boiler; field-study range
 20-40%), and unattended night blocks (start < 05:00). Python and JS share the
 same thresholds and wording.
 
+
+### Browser-only custom plan
+
+One optional plan uses the same IEC intervals as the catalog. The user enters
+an energy rate including VAT or a discount on the regulated rate. The default
+fixed-charge mode adds the regulated monthly fixed charge for the selected
+phase to the entered VAT-inclusive supplier fee. The total-charge mode uses
+only the entered VAT-inclusive amount. Prices may apply to a local-clock
+window; post-midnight intervals belong to the opening day. The weekend option
+is one continuous window from Friday start time to Saturday end time. Outside
+the window we use the regulated rate unless another price is entered. The browser holds
+the plan in memory only. Printable results and Excel explicitly include the
+terms used; there is no automatic persistence, transmission or signup link.
+CLI, MCP and canonical supplier data are unaffected.
+
+```mermaid
+flowchart LR
+  A[User-entered terms] --> B[Validate and normalize locally]
+  C[Local IEC CSV] --> D[Rank using measured intervals]
+  B --> D
+  D --> E[On-page comparison and local exports]
+```

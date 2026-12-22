@@ -1835,6 +1835,278 @@
       "ru": "Файл слишком велик для обработки в браузере. Если это экспорт потребления от электрокомпании, убедитесь, что скачан именно CSV-файл.",
       "am": "ፋይሉ በአሳሽ ውስጥ ለማስኬድ በጣም ትልቅ ነው። ይህ የኤሌክትሪክ ኩባንያ ፍጆታ ላክ ከሆነ CSV ፋይል መሆኑን ያረጋግጡ።",
       "fr": "Le fichier est trop volumineux pour être traité dans le navigateur. S'il s'agit d'un export de consommation de la Compagnie d'électricité, vérifiez qu'il s'agit bien du fichier CSV."
+    },
+    "custom.title": {
+      "he": "מסלול מותאם אישית",
+      "en": "Custom plan",
+      "ar": "خطة مخصصة",
+      "ru": "Свой тариф",
+      "am": "የግል ዕቅድ",
+      "fr": "Offre personnalisée"
+    },
+    "custom.terms": {
+      "he": "הזינו מחירים ותשלומים כולל מע״מ. כברירת מחדל, התשלומים הקבועים המפוקחים מתווספים לדמי הספק. אם ההצעה מציינת סכום קבוע כולל, אפשר להזין אותו במקום. המסלול לא נשמר ולא נשלח.",
+      "en": "Use amounts including VAT. The default adds the regulated monthly fixed charge to any supplier fee. If the quote gives a total fixed charge, enter that instead. The plan is not saved or sent.",
+      "ar": "أدخل المبالغ شاملة الضريبة. افتراضيًا تُضاف الرسوم الشهرية الثابتة المنظمة إلى رسوم المزوّد. إذا ذكر العرض إجمالي الرسوم الثابتة فأدخله بدلًا من ذلك. لا تُحفظ الخطة ولا تُرسل.",
+      "ru": "Указывайте суммы с НДС. По умолчанию регулируемая фиксированная плата прибавляется к сбору поставщика. Если в предложении указана общая фиксированная плата, её можно ввести вместо этого. План не сохраняется и не отправляется.",
+      "am": "መጠኖችን ከግብር ጋር ያስገቡ። በነባሪ የተቆጣጠረው ወርሃዊ ቋሚ ክፍያ በአቅራቢው ክፍያ ላይ ይጨመራል። ጠቅላላ ቋሚ ክፍያ ከተሰጠ ያንን ያስገቡ። ዕቅዱ አይቀመጥም አይላክም።",
+      "fr": "Saisissez les montants TTC. Par défaut, les frais fixes réglementés s’ajoutent à ceux du fournisseur. Si l’offre indique le total des frais fixes, saisissez ce total à la place. L’offre n’est ni enregistrée ni envoyée."
+    },
+    "custom.fixed_mode": {
+      "he": "מה כולל התשלום הקבוע?",
+      "en": "What does the fixed charge include?",
+      "ar": "ماذا تشمل الرسوم الثابتة؟",
+      "ru": "Что входит в фиксированную плату?",
+      "am": "ቋሚው ክፍያ ምን ያካትታል?",
+      "fr": "Que comprennent les frais fixes ?"
+    },
+    "custom.fixed_extra": {
+      "he": "דמי ספק בלבד",
+      "en": "Supplier fee only",
+      "ar": "رسوم المزوّد فقط",
+      "ru": "Только сбор поставщика",
+      "am": "የአቅራቢው ክፍያ ብቻ",
+      "fr": "Frais du fournisseur seuls"
+    },
+    "custom.fixed_total_mode": {
+      "he": "סכום כולל תשלומים מפוקחים",
+      "en": "Total incl. regulated fees",
+      "ar": "الإجمالي مع الرسوم المنظمة",
+      "ru": "Итого со сборами",
+      "am": "ጠቅላላ ክፍያ፣ የተቆጣጠረውን ጨምሮ",
+      "fr": "Total avec frais réglementés"
+    },
+    "custom.fixed_total_value": {
+      "he": "סך התשלום הקבוע לחודש (₪, כולל מע״מ)",
+      "en": "Total monthly fixed charge (NIS incl. VAT)",
+      "ar": "إجمالي الرسوم الثابتة شهريًا (شيكل شامل الضريبة)",
+      "ru": "Общая фиксированная плата в месяц (шекели с НДС)",
+      "am": "ጠቅላላ ወርሃዊ ቋሚ ክፍያ (ሸቄል፣ ግብርን ጨምሮ)",
+      "fr": "Total des frais fixes mensuels (NIS TTC)"
+    },
+    "custom.number_hint": {
+      "he": "השתמשו בנקודה עשרונית וללא מפרידי אלפים: למשל 0.635 או 1200.",
+      "en": "Use a decimal point and no thousands separators, for example 0.635 or 1200.",
+      "ar": "استخدم الفاصل العشري بلا فواصل للآلاف، مثل ٠٫٦٣٥ أو ١٢٠٠.",
+      "ru": "Используйте десятичную точку без разделителей тысяч: например, 0.635 или 1200.",
+      "am": "የአስርዮሽ ነጥብ ይጠቀሙ፤ ሺዎችን አይለዩ። ለምሳሌ 0.635 ወይም 1200።",
+      "fr": "Utilisez un point décimal sans séparateur de milliers, par exemple 0.635 ou 1200."
+    },
+    "custom.window_hint": {
+      "he": "חלון שחוצה חצות שייך ליום שבו הוא מתחיל. מחוץ לחלון ברירת המחדל היא התעריף המפוקח.",
+      "en": "A window crossing midnight counts toward the day it starts. Outside the window, the regulated rate applies unless you enter a different one.",
+      "ar": "تُحسب الفترة التي تتجاوز منتصف الليل ضمن يوم بدايتها. خارج الفترة، تُطبّق التعرفة المنظمة ما لم تدخل سعرًا آخر.",
+      "ru": "Интервал через полночь относится ко дню его начала. Вне интервала действует регулируемый тариф, если не указан другой.",
+      "am": "እኩለ ሌሊትን የሚያልፍ ጊዜ በጀመረበት ቀን ይቆጠራል። ከጊዜው ውጭ ሌላ ተመን ካላስገቡ መደበኛው ተመን ይሠራል።",
+      "fr": "Un créneau qui passe minuit compte pour le jour où il commence. Hors créneau, le tarif réglementé s’applique sauf si vous en saisissez un autre."
+    },
+    "custom.still_applied": {
+      "he": "בינתיים ההשוואה עדיין משתמשת במסלול הקודם: {name}.",
+      "en": "The comparison still uses the previous plan: {name}.",
+      "ar": "لا تزال المقارنة تستخدم الخطة السابقة: {name}.",
+      "ru": "Для сравнения пока используется предыдущий план: {name}.",
+      "am": "ንጽጽሩ አሁንም የቀድሞውን ዕቅድ ይጠቀማል፦ {name}።",
+      "fr": "Le comparatif utilise toujours l’offre précédente : {name}."
+    },
+    "custom.outside_effective": {
+      "he": "תעריף בפועל מחוץ לחלון (₪ לקוט״ש)",
+      "en": "Outside-window rate used (NIS/kWh)",
+      "ar": "السعر المطبق خارج الفترة (شيكل/ك.و.س)",
+      "ru": "Тариф вне интервала (шекели/кВт·ч)",
+      "am": "ከጊዜው ውጭ የተጠቀመው ተመን (ሸቄል/ኪ.ዋ.ሰ)",
+      "fr": "Tarif appliqué hors créneau (NIS/kWh)"
+    },
+    "custom.name": {
+      "he": "שם המסלול",
+      "en": "Plan name",
+      "ar": "اسم الخطة",
+      "ru": "Название тарифа",
+      "am": "የዕቅዱ ስም",
+      "fr": "Nom de l’offre"
+    },
+    "custom.mode": {
+      "he": "סוג מחיר לצריכה",
+      "en": "Energy price type",
+      "ar": "نوع سعر الاستهلاك",
+      "ru": "Тип цены за энергию",
+      "am": "የዋጋ ዓይነት",
+      "fr": "Type de prix de l’énergie"
+    },
+    "custom.rate": {
+      "he": "מחיר (₪ לקוט״ש)",
+      "en": "Rate (NIS per kWh)",
+      "ar": "السعر (شيكل لكل ك.و.س)",
+      "ru": "Цена (шекелей за кВт·ч)",
+      "am": "ዋጋ (ሸቄል በኪ.ዋ.ሰ.)",
+      "fr": "Prix (NIS par kWh)"
+    },
+    "custom.discount": {
+      "he": "הנחה מהתעריף המפוקח (%)",
+      "en": "Discount from regulated rate (%)",
+      "ar": "خصم من التعرفة المنظمة (%)",
+      "ru": "Скидка к регулируемому тарифу (%)",
+      "am": "ቅናሽ ከመደበኛ ተመን (%)",
+      "fr": "Remise sur le tarif réglementé (%)"
+    },
+    "custom.fixed": {
+      "he": "תשלום חודשי קבוע (₪)",
+      "en": "Fixed monthly charge (NIS)",
+      "ar": "رسم شهري ثابت (شيكل)",
+      "ru": "Фиксированная плата в месяц (шекели)",
+      "am": "ቋሚ ወርሃዊ ክፍያ (ሸቄል)",
+      "fr": "Frais fixes mensuels (NIS)"
+    },
+    "custom.days": {
+      "he": "מתי המחיר חל?",
+      "en": "When does this price apply?",
+      "ar": "متى ينطبق هذا السعر؟",
+      "ru": "Когда применяется цена?",
+      "am": "ይህ ዋጋ መቼ ነው የሚሠራው?",
+      "fr": "Quand ce prix s’applique-t-il ?"
+    },
+    "custom.always": {
+      "he": "תמיד",
+      "en": "All hours, every day",
+      "ar": "طوال اليوم، كل يوم",
+      "ru": "Круглосуточно, каждый день",
+      "am": "ሁልጊዜ",
+      "fr": "À toute heure, tous les jours"
+    },
+    "custom.every_day": {
+      "he": "כל יום בשעות שאבחר",
+      "en": "Selected hours every day",
+      "ar": "ساعات محددة كل يوم",
+      "ru": "В выбранные часы каждый день",
+      "am": "በየቀኑ በተመረጠ ሰዓት",
+      "fr": "Heures choisies tous les jours"
+    },
+    "custom.sun_thu": {
+      "he": "ראשון עד חמישי",
+      "en": "Sunday through Thursday",
+      "ar": "الأحد إلى الخميس",
+      "ru": "Воскресенье — четверг",
+      "am": "እሁድ እስከ ሐሙስ",
+      "fr": "Du dimanche au jeudi"
+    },
+    "custom.fri_sat": {
+      "he": "חלון רצוף משישי עד שבת",
+      "en": "Fri to Sat (continuous)",
+      "ar": "فترة متواصلة من الجمعة إلى السبت",
+      "ru": "Пт–сб (непрерывно)",
+      "am": "ከዓርብ እስከ ቅዳሜ የማይቋረጥ ጊዜ",
+      "fr": "Ven. à sam. (en continu)"
+    },
+    "custom.weekend_hint": {
+      "he": "בחרו את שעת ההתחלה ביום שישי ואת שעת הסיום בשבת. מחוץ לחלון חל התעריף המפוקח, אלא אם הוזן תעריף אחר.",
+      "en": "Choose a start time on Friday and an end time on Saturday. Outside this window, the regulated rate applies unless you enter a different one.",
+      "ar": "اختر وقت البدء يوم الجمعة ووقت الانتهاء يوم السبت. خارج هذه الفترة تُطبّق التعرفة المنظمة ما لم تُدخل سعرًا آخر.",
+      "ru": "Укажите время начала в пятницу и время окончания в субботу. Вне периода действует регулируемый тариф, если не указан другой.",
+      "am": "የመነሻውን ሰዓት ዓርብ፣ የማብቂያውን ሰዓት ቅዳሜ ይምረጡ። ከዚህ ጊዜ ውጭ ሌላ ተመን ካላስገቡ መደበኛው ተመን ይሠራል።",
+      "fr": "Choisissez une heure de début le vendredi et une heure de fin le samedi. Hors créneau, le tarif réglementé s’applique sauf si vous en saisissez un autre."
+    },
+    "custom.start": {
+      "he": "שעת התחלה",
+      "en": "Start time",
+      "ar": "وقت البدء",
+      "ru": "Время начала",
+      "am": "መጀመሪያ ሰዓት",
+      "fr": "Heure de début"
+    },
+    "custom.end": {
+      "he": "שעת סיום",
+      "en": "End time",
+      "ar": "وقت الانتهاء",
+      "ru": "Время окончания",
+      "am": "ማብቂያ ሰዓት",
+      "fr": "Heure de fin"
+    },
+    "custom.use": {
+      "he": "השווה את המסלול",
+      "en": "Compare this plan",
+      "ar": "قارن هذه الخطة",
+      "ru": "Сравнить тариф",
+      "am": "ይህን ዕቅድ ያነጻጽሩ",
+      "fr": "Comparer cette offre"
+    },
+    "custom.remove": {
+      "he": "הסר מסלול מותאם",
+      "en": "Remove custom plan",
+      "ar": "أزل الخطة المخصصة",
+      "ru": "Убрать свой тариф",
+      "am": "የግል ዕቅድ ያስወግዱ",
+      "fr": "Retirer l’offre personnalisée"
+    },
+    "custom.applied": {
+      "he": "המסלול נוסף להשוואה: {name}",
+      "en": "Added to the comparison: {name}",
+      "ar": "أُضيفت إلى المقارنة: {name}",
+      "ru": "Добавлен к сравнению: {name}",
+      "am": "ወደ ንጽጽሩ ታክሏል፦ {name}",
+      "fr": "Offre ajoutée à la comparaison : {name}"
+    },
+    "custom.label": {
+      "he": "{name} (מסלול מותאם)",
+      "en": "{name} (custom plan)",
+      "ar": "{name} (خطة مخصصة)",
+      "ru": "{name} (свой тариф)",
+      "am": "{name} (የግል ዕቅድ)",
+      "fr": "{name} (offre personnalisée)"
+    },
+    "custom.error_name": {
+      "he": "הזינו שם למסלול.",
+      "en": "Enter a name for this plan.",
+      "ar": "أدخل اسمًا للخطة.",
+      "ru": "Введите название тарифа.",
+      "am": "የዕቅዱን ስም ያስገቡ።",
+      "fr": "Saisissez un nom pour cette offre."
+    },
+    "custom.error_amount": {
+      "he": "הזינו מחיר או אחוז הנחה תקינים בין 0 ל־100.",
+      "en": "Enter a valid rate or discount between 0 and 100.",
+      "ar": "أدخل سعرًا أو خصمًا صالحًا بين 0 و100.",
+      "ru": "Введите допустимую цену или скидку от 0 до 100.",
+      "am": "ከ0 እስከ 100 ትክክለኛ ዋጋ ወይም ቅናሽ ያስገቡ።",
+      "fr": "Saisissez un prix ou une remise valide entre 0 et 100."
+    },
+    "custom.error_fixed": {
+      "he": "הזינו תשלום חודשי תקין. אם אין דמי ספק, בחרו דמי ספק בלבד והזינו 0.",
+      "en": "Enter a valid monthly charge. If there is no supplier fee, choose supplier fee only and enter 0.",
+      "ar": "أدخل رسمًا شهريًا صالحًا. إذا لم توجد رسوم للمزوّد، فاختر رسوم المزوّد فقط وأدخل 0.",
+      "ru": "Введите допустимую месячную плату. Если сбора поставщика нет, выберите только сбор поставщика и введите 0.",
+      "am": "ትክክለኛ ወርሃዊ ክፍያ ያስገቡ። የአቅራቢ ክፍያ ከሌለ የአቅራቢ ክፍያ ብቻ ይምረጡ እና 0 ያስገቡ።",
+      "fr": "Saisissez un montant mensuel valide. Sans frais du fournisseur, choisissez « frais du fournisseur seuls » et saisissez 0."
+    },
+    "custom.error_window": {
+      "he": "בחרו שעת התחלה ושעת סיום שונות.",
+      "en": "Choose different start and end times.",
+      "ar": "اختر وقتي بدء وانتهاء مختلفين.",
+      "ru": "Выберите разные времена начала и окончания.",
+      "am": "የተለያዩ መጀመሪያና ማብቂያ ሰዓቶች ይምረጡ።",
+      "fr": "Choisissez des heures de début et de fin différentes."
+    },
+    "custom.error_weekend": {
+      "he": "בחרו שעת התחלה ביום שישי ושעת סיום בשבת.",
+      "en": "Choose a Friday start time and a Saturday end time.",
+      "ar": "اختر وقت بدء يوم الجمعة ووقت انتهاء يوم السبت.",
+      "ru": "Укажите время начала в пятницу и время окончания в субботу.",
+      "am": "የዓርብ መነሻ ሰዓትና የቅዳሜ ማብቂያ ሰዓት ይምረጡ።",
+      "fr": "Choisissez une heure de début le vendredi et une heure de fin le samedi."
+    },
+    "custom.outside": {
+      "he": "מחיר מחוץ לשעות (₪ לקוט״ש, לא חובה)",
+      "en": "Outside rate (NIS per kWh, optional)",
+      "ar": "السعر خارج الساعات (شيكل لكل ك.و.س، اختياري)",
+      "ru": "Цена вне этих часов (шекелей за кВт·ч, необязательно)",
+      "am": "ከሰዓቱ ውጭ ዋጋ (ሸቄል በኪ.ዋ.ሰ.፣ አማራጭ)",
+      "fr": "Prix en dehors des heures (NIS par kWh, facultatif)"
+    },
+    "custom.error_outside": {
+      "he": "הזינו מחיר תקין מחוץ לשעות, או השאירו ריק לתעריף המפוקח.",
+      "en": "Enter a valid outside rate or leave it blank to use the regulated rate.",
+      "ar": "أدخل سعرًا صالحًا خارج الساعات أو اتركه فارغًا لاستخدام التعرفة المنظمة.",
+      "ru": "Введите допустимую цену вне этих часов или оставьте поле пустым для регулируемого тарифа.",
+      "am": "ከሰዓቱ ውጭ ትክክለኛ ዋጋ ያስገቡ ወይም መደበኛውን ተመን ለመጠቀም ባዶ ይተዉ።",
+      "fr": "Saisissez un prix valide hors de ces heures, ou laissez vide pour le tarif réglementé."
     }
   }
 }

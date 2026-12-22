@@ -1,5 +1,5 @@
 import { TARIFFS } from './tariffs-data.js';
-import { parseCsv, summarize, rankPlans, cheapestSupplierSignup, buildInsights } from './calc.js';
+import { parseCsv, summarize, rankPlans, cheapestSupplierSignup, buildInsights, validateCustomPlan, customPlanLabel } from './calc.js';
 import { t, applyI18n, amountLocale } from './i18n.js';
 import { buildXlsx, pngFromCanvas, downloadXlsx } from './xlsx.js';
 
@@ -35,6 +35,33 @@ $('csv').addEventListener('change', () => { $('go').disabled = !$('csv').files.l
 let lastIntervals = null;
 let lastRanked = null;
 let lastErrorNoRows = false;
+let customPlan = null;
+let customError = null;
+const customValue = ':custom-plan';
+const customErrorFields = { name: ['customName'], amount: ['customAmount'], fixed: ['customFixed'],
+  window: ['customStart', 'customEnd'], outside: ['customOutside'] };
+const customFieldHelp = { customAmount: 'customExplanation customNumberHint', customFixed: 'customExplanation customNumberHint',
+  customStart: 'customWindowHint', customEnd: 'customWindowHint', customOutside: 'customNumberHint customWindowHint' };
+
+function customTermsRows(p) {
+  if (!p) return [];
+  const { terms } = p;
+  const clock = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+  const rule = { always: 'always', all: 'every_day', 'sun-thu': 'sun_thu', 'fri-sat': 'fri_sat' }[terms.dayRule];
+  const rows = [[t('custom.title'), terms.name],
+    [t('custom.rate'), terms.effectiveRate], [t('custom.fixed_total_value'), terms.monthlyFixed],
+    [t('custom.days'), t('custom.' + rule)]];
+  if (terms.mode === 'discount') rows.push([t('custom.discount'), terms.amount]);
+  if (terms.window) {
+    rows.push([t('custom.start'), clock(terms.window.start)], [t('custom.end'), clock(terms.window.end)],
+      [t('custom.outside_effective'), terms.effectiveOutsideRate]);
+    if (terms.dayRule !== 'fri-sat' && terms.window.start > terms.window.end) {
+      rows.push([t('custom.window_hint'), null]);
+    }
+  }
+  return rows;
+}
+
 
 // (re)populate the current-plan select in the active language, keeping the
 // chosen plan (by position - labels change with the language)
@@ -47,7 +74,11 @@ function populatePlanSelect() {
   sel.replaceChildren();
   if (placeholder) sel.appendChild(placeholder);
   for (const l of labels) { const o = document.createElement('option'); o.value = l; o.textContent = l; sel.appendChild(o); }
-  sel.selectedIndex = idx >= 0 ? idx : 0;
+  if (customPlan) {
+    const o = document.createElement('option');
+    o.value = customValue; o.textContent = customPlanLabel(customPlan); sel.appendChild(o);
+  }
+  sel.selectedIndex = idx >= 0 && idx < sel.children.length ? idx : 0;
 }
 populatePlanSelect();
 
@@ -116,9 +147,11 @@ function renderAnalysis(intervals) {
       gasCustomer: $('gasCustomer').checked,
       hotCustomer: $('hotCustomer').checked,
     };
-    const currentLabel = $('currentPlan').value || null;
-    const ranked = rankPlans(intervals, { ...opts, currentLabel });
-    const current = currentLabel ? ranked.find(p => p.label === currentLabel) : null;
+    const selection = $('currentPlan').value;
+    const ranked = rankPlans(intervals, { ...opts, customPlan, currentLabel: selection });
+    const current = selection === customValue ? ranked.find(p => p.kind === 'custom')
+      : selection ? ranked.find(p => p.kind !== 'custom' && p.label === selection) : null;
+    const currentLabel = current?.label ?? null;
 
     $('plansCard').style.display = '';
     plansChart($('chPlans'), ranked.slice(0, 14), currentLabel);
@@ -131,10 +164,10 @@ function renderAnalysis(intervals) {
     ranked.forEach((p, i) => {
       const row = tbl.insertRow();
       if (i === 0) row.className = 'best';
-      if (p.label === currentLabel) row.className += ' current';
+      if (p === current) row.className += ' current';
       row.insertCell().textContent = String(i + 1);
       row.insertCell().textContent =
-        p.label + (i === 0 ? t('app.best_marker') : '') + (p.label === currentLabel ? t('app.current_marker') : '');
+        p.label + (i === 0 ? t('app.best_marker') : '') + (p === current ? t('app.current_marker') : '');
       row.insertCell().textContent = nis(p.annual);
       row.insertCell().textContent = nis(p.saving);
     });
@@ -150,6 +183,12 @@ function renderAnalysis(intervals) {
     $('plansNote').textContent = t('app.plans_note');
     $('catalogTerms').hidden = !TARIFFS.comparison_note_key;
     $('catalogTermsNote').textContent = catalogNote();
+    const manual = $('customReport');
+    const terms = customTermsRows(ranked.find(p => p.kind === 'custom'));
+    manual.hidden = !terms.length;
+    const describe = new Intl.NumberFormat(amountLocale(), { maximumFractionDigits: 8 });
+    manual.textContent = terms.map(([label, value]) => value === null ? label
+      : `${label}: ${typeof value === 'number' ? describe.format(value) : value}`).join(' · ');
 
     // Single verified signup link for the cheapest available supplier only.
     const signupEl = $('signupLink');
@@ -282,6 +321,65 @@ function renderAnalysis(intervals) {
     renderEfficiency();
 }
 
+function renderCustomControls() {
+  const mode = $('customMode').value === 'discount' ? 'discount' : 'rate';
+  $('customAmountLabel').textContent = t('custom.' + mode);
+  $('customStartField').hidden = $('customEndField').hidden = $('customOutsideField').hidden = $('customDays').value === 'always';
+  $('customRemove').hidden = !customPlan;
+  $('customWindowHint').hidden = $('customDays').value === 'always';
+  $('customWindowHint').textContent = t($('customDays').value === 'fri-sat' ?
+    'custom.weekend_hint' : 'custom.window_hint');
+  const fields = customErrorFields[customError] ?? [];
+  for (const id of Object.values(customErrorFields).flat()) {
+    const el = $(id);
+    const invalid = fields.includes(id);
+    const description = [customFieldHelp[id], invalid ? 'customStatus' : ''].filter(Boolean).join(' ');
+    if (description) el.setAttribute('aria-describedby', description);
+    else el.removeAttribute('aria-describedby');
+    if (invalid) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  }
+  const messages = [];
+  if (customError) {
+    const key = customError === 'window' && $('customDays').value === 'fri-sat' ? 'weekend' : customError;
+    messages.push(t('custom.error_' + key));
+  }
+  if (customPlan) messages.push(t(customError ? 'custom.still_applied' : 'custom.applied', { name: customPlan.name }));
+  $('customStatus').textContent = messages.join(' ');
+}
+function clearCustomError() { customError = null; renderCustomControls(); }
+$('customMode').addEventListener('change', () => { $('customAmount').value = ''; clearCustomError(); });
+for (const id of ['customDays', 'customFixedMode']) $(id).addEventListener('change', clearCustomError);
+for (const id of Object.values(customErrorFields).flat()) $(id).addEventListener('input', () => {
+  if (customErrorFields[customError]?.includes(id)) clearCustomError();
+});
+$('customUse').addEventListener('click', () => {
+  const next = validateCustomPlan({ name: $('customName').value, mode: $('customMode').value,
+    amount: $('customAmount').value, fixed: $('customFixed').value, fixedMode: $('customFixedMode').value, days: $('customDays').value,
+    start: $('customStart').value, end: $('customEnd').value, outside: $('customOutside').value });
+  customError = next.error ?? null;
+  if (customError) {
+    renderCustomControls();
+    const field = customError === 'window' && $('customStart').value ? 'customEnd' : customErrorFields[customError][0];
+    $(field).focus();
+    return;
+  }
+  customPlan = next;
+  populatePlanSelect();
+  renderCustomControls();
+  if (lastIntervals) renderAnalysis(lastIntervals);
+});
+$('customRemove').addEventListener('click', () => {
+  customPlan = customError = null;
+  for (const id of ['customName', 'customAmount', 'customFixed', 'customStart', 'customEnd', 'customOutside']) $(id).value = '';
+  $('customMode').value = 'rate'; $('customDays').value = 'always'; $('customFixedMode').value = 'extra';
+  populatePlanSelect();
+  renderCustomControls();
+  $('customUse').focus();
+  if (lastIntervals) renderAnalysis(lastIntervals);
+});
+$('currentPlan').addEventListener('change', () => { if (lastIntervals) renderAnalysis(lastIntervals); });
+
 $('exportPdf').addEventListener('click', () => window.print());
 
 $('exportXlsx').addEventListener('click', () => {
@@ -298,6 +396,7 @@ $('exportXlsx').addEventListener('click', () => {
     [t('app.col_saving'), n(lastRanked[0].saving)],
     [t('app.plans_note'), null],
     ...(catalogNote() ? [[catalogNote(), null]] : []),
+    ...customTermsRows(lastRanked.find(p => p.kind === 'custom')),
   ];
   const hourlyRows = [[t('export.col_hour'), t('export.col_avg_kwh')],
     ...[...Array(24).keys()].map(h => [`${String(h).padStart(2, '0')}:00`, n(sum.hourlyAvg[h])])];
@@ -342,6 +441,7 @@ $('go').addEventListener('click', async () => {
 // the static markup; this event covers the rest.
 document.addEventListener('iec:langchange', () => {
   populatePlanSelect();
+  renderCustomControls();
   showFileName();
   if (lastIntervals) renderAnalysis(lastIntervals);
   else if (lastErrorNoRows) $('err').textContent = t('calc.err_no_rows');

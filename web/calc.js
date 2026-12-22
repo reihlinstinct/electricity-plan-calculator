@@ -113,6 +113,8 @@ export function taozRate(when, taoz) {
 }
 
 // --- plan costs ---
+const fridayToSaturday = (day, mins, start, end) => (day === 5 && mins >= start) || (day === 6 && mins < end);
+
 export function planApplies(plan, when) {
   const w = plan.window;
   if (!w) return true;
@@ -122,7 +124,7 @@ export function planApplies(plan, when) {
   const [eh, em] = w.end.split(':').map(Number);
   const start = sh * 60 + sm, end = eh * 60 + em, mins = when.getHours() * 60 + when.getMinutes();
   const day = when.getDay();
-  if (w.days === 'fri-sat') return (day === 5 && mins >= start) || (day === 6 && mins < end);
+  if (w.days === 'fri-sat') return fridayToSaturday(day, mins, start, end);
   const duration = (end - start + 1440) % 1440 || 1440;
   const offset = (mins - start + 1440) % 1440;
   const usesPreviousDay = mins < start;
@@ -132,6 +134,49 @@ export function planApplies(plan, when) {
   const openingDay = new Date(when.getFullYear(), when.getMonth(), when.getDate() - 1);
   return !excluded.includes(dateKey(openingDay));
 }
+
+const CUSTOM_DAYS = { all: [0, 1, 2, 3, 4, 5, 6], 'sun-thu': [0, 1, 2, 3, 4] };
+const timeMinutes = value => /^[0-2][0-9]:[0-5][0-9]$/.test(value) && value < '24:00'
+  ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3)) : null;
+
+export function validateCustomPlan({ name = '', mode, amount, fixed, fixedMode = 'extra', days, start, end, outside }) {
+  const money = (text, max) => {
+    const input = String(text ?? '').trim().replace(/[٠-٩۰-۹]/g, digit => String(digit.codePointAt(0) & 15));
+    // Reject a comma that could be a thousands separator. Use a dot or Arabic
+    // decimal separator for those values; grouping separators are not accepted.
+    if (/^[1-9][0-9]*,[0-9]{3}$/.test(input)) return null;
+    const raw = input.replace(/[,٫]/, '.');
+    return /^\d{1,6}(?:\.\d{1,6})?$/.test(raw) && Number(raw) <= max ? Number(raw) : null;
+  };
+  name = name.trim();
+  if (!name || name.length > 80) return { error: 'name' };
+  if (mode !== 'rate' && mode !== 'discount') return { error: 'amount' };
+  amount = money(amount, 100);
+  if (amount === null) return { error: 'amount' };
+  fixed = money(fixed, 100000);
+  if (fixed === null || !['extra', 'total'].includes(fixedMode)) return { error: 'fixed' };
+  if (days === 'always') return { name, mode, amount, fixed, fixedMode, dayRule: days, window: null };
+  start = timeMinutes(start); end = timeMinutes(end);
+  const weekend = days === 'fri-sat';
+  if ((!weekend && !Object.hasOwn(CUSTOM_DAYS, days)) || start === null || end === null ||
+      (!weekend && start === end)) return { error: 'window' };
+  const outsidePrice = String(outside ?? '').trim() === '' ? undefined : money(outside, 100);
+  if (outsidePrice === null) return { error: 'outside' };
+  return { name, mode, amount, fixed, fixedMode, dayRule: days, outsidePrice, window: { rule: days, start, end } };
+}
+
+function customPriceApplies(window, when) {
+  if (!window) return true;
+  const { rule, start, end } = window;
+  const min = when.getHours() * 60 + when.getMinutes(), day = when.getDay();
+  if (rule === 'fri-sat') return fridayToSaturday(day, min, start, end);
+  const days = CUSTOM_DAYS[rule];
+  if (start < end) return days.includes(day) && min >= start && min < end;
+  // An overnight offer belongs to the day it starts, including after midnight.
+  return (min >= start && days.includes(day)) || (min < end && days.includes((day + 6) % 7));
+}
+
+export const customPlanLabel = plan => t('custom.label', { name: plan.name });
 
 export function rankPlans(intervals, opts = {}) {
   const flat = TARIFFS.regulated.flat_rate_per_kwh;
@@ -157,6 +202,16 @@ export function rankPlans(intervals, opts = {}) {
     const cost = intervals.reduce((s, i) => s + i.kwh * flat * (planApplies(p, i.start) ? 1 - p.discount : 1), 0);
     const annual = ann(cost) + iecFixed + (p.extra_fee_monthly_incl_vat || 0) * 12;
     out.push({ label, kind: 'supplier', annual, saving: flatAnnual - annual, plan: p });
+  }
+  const custom = opts.customPlan;
+  if (custom) {
+    const price = custom.mode === 'rate' ? custom.amount : flat * (1 - custom.amount / 100);
+    const outside = custom.outsidePrice ?? flat;
+    const cost = intervals.reduce((s, i) => s + i.kwh * (customPriceApplies(custom.window, i.start) ? price : outside), 0);
+    const monthlyFixed = custom.fixed + (custom.fixedMode === 'total' ? 0 : iecFixed / 12);
+    const annual = ann(cost) + monthlyFixed * 12;
+    out.push({ label: customPlanLabel(custom), kind: 'custom', annual, saving: flatAnnual - annual,
+      terms: { ...custom, monthlyFixed, effectiveRate: price, effectiveOutsideRate: outside } });
   }
   out.sort((a, b) => a.annual - b.annual);
   return out;
