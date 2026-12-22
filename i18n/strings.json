@@ -1956,6 +1956,38 @@
       "am": "ቅናሽ ከመደበኛ ተመን (%)",
       "fr": "Remise sur le tarif réglementé (%)"
     },
+    "custom.taoz_discount": {
+      "he": "הנחה מתעריף תעו״ז (%)",
+      "en": "Discount off regulated time-of-use tariff (%)",
+      "ar": "خصم من التعرفة المنظمة حسب وقت الاستخدام (%)",
+      "ru": "Скидка к регулируемому тарифу по времени суток (%)",
+      "am": "ከተቆጣጠረው በሰዓት የሚለያይ ተመን ቅናሽ (%)",
+      "fr": "Remise sur le tarif réglementé selon l’heure (%)"
+    },
+    "custom.taoz_hint": {
+      "he": "ההנחה חלה רק על צריכת החשמל לפי עונה ושעת שיא או שפל. מחוץ לחלון חל תעריף תעו״ז ללא הנחה, אלא אם הזנתם מחיר אחר. כשמזינים דמי ספק בלבד, מתווסף התשלום הקבוע של תעו״ז ללא הנחה.",
+      "en": "The discount applies only to energy, at the seasonal peak or off-peak rate. Outside the window the undiscounted time-of-use tariff applies unless you enter another rate. If you enter the supplier fee only, the undiscounted time-of-use fixed charge is added.",
+      "ar": "يُطبّق الخصم على الطاقة فقط بسعر الذروة أو خارج الذروة حسب الموسم. خارج الفترة تُطبّق التعرفة حسب وقت الاستخدام دون خصم ما لم تدخل سعرًا آخر. إذا أدخلت رسوم المزوّد فقط، تُضاف الرسوم الثابتة لهذه التعرفة دون خصم.",
+      "ru": "Скидка действует только на электроэнергию по сезонной пиковой или внепиковой ставке. Вне интервала действует тариф по времени суток без скидки, если не указана другая ставка. Если указан только сбор поставщика, добавляется фиксированная плата этого тарифа без скидки.",
+      "am": "ቅናሹ በወቅቱ ከፍተኛ ወይም ዝቅተኛ የፍጆታ ተመን ላይ ብቻ ይሠራል። ሌላ ዋጋ ካላስገቡ ከጊዜው ውጭ በሰዓት የሚለያየው ተመን ያለቅናሽ ይሠራል። የአቅራቢውን ክፍያ ብቻ ካስገቡ የዚህ ተመን ቋሚ ክፍያ ያለቅናሽ ይጨመራል።",
+      "fr": "La remise ne s’applique qu’à l’énergie, au tarif saisonnier des heures pleines ou creuses. Hors créneau, le tarif horaire s’applique sans remise sauf si vous saisissez un autre prix. Si vous saisissez uniquement les frais du fournisseur, les frais fixes du tarif horaire s’ajoutent sans remise."
+    },
+    "custom.outside_basis": {
+      "he": "תעריף מחוץ לחלון",
+      "en": "Outside-window tariff",
+      "ar": "التعرفة خارج الفترة",
+      "ru": "Тариф вне интервала",
+      "am": "ከጊዜው ውጭ የሚሠራው ተመን",
+      "fr": "Tarif hors créneau"
+    },
+    "custom.taoz_undiscounted": {
+      "he": "תעריף תעו״ז ללא הנחה",
+      "en": "Regulated time-of-use tariff without a discount",
+      "ar": "التعرفة المنظمة حسب وقت الاستخدام دون خصم",
+      "ru": "Регулируемый тариф по времени суток без скидки",
+      "am": "በሰዓት የሚለያየው የተቆጣጠረ ተመን ያለቅናሽ",
+      "fr": "Tarif réglementé selon l’heure, sans remise"
+    },
     "custom.fixed": {
       "he": "תשלום חודשי קבוע (₪)",
       "en": "Fixed monthly charge (NIS)",

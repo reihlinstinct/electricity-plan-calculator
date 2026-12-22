@@ -48,13 +48,16 @@ function customTermsRows(p) {
   const { terms } = p;
   const clock = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
   const rule = { always: 'always', all: 'every_day', 'sun-thu': 'sun_thu', 'fri-sat': 'fri_sat' }[terms.dayRule];
-  const rows = [[t('custom.title'), terms.name],
-    [t('custom.rate'), terms.effectiveRate], [t('custom.fixed_total_value'), terms.monthlyFixed],
-    [t('custom.days'), t('custom.' + rule)]];
+  const usesTaoz = terms.mode === 'taoz_discount';
+  const price = usesTaoz ? [t('custom.taoz_discount'), terms.amount] : [t('custom.rate'), terms.effectiveRate];
+  const rows = [[t('custom.title'), terms.name], price,
+    [t('custom.fixed_total_value'), terms.monthlyFixed], [t('custom.days'), t('custom.' + rule)]];
   if (terms.mode === 'discount') rows.push([t('custom.discount'), terms.amount]);
   if (terms.window) {
-    rows.push([t('custom.start'), clock(terms.window.start)], [t('custom.end'), clock(terms.window.end)],
-      [t('custom.outside_effective'), terms.effectiveOutsideRate]);
+    const outside = usesTaoz && terms.effectiveOutsideRate === null
+      ? [t('custom.outside_basis'), t('custom.taoz_undiscounted')]
+      : [t('custom.outside_effective'), terms.effectiveOutsideRate];
+    rows.push([t('custom.start'), clock(terms.window.start)], [t('custom.end'), clock(terms.window.end)], outside);
     if (terms.dayRule !== 'fri-sat' && terms.window.start > terms.window.end) {
       rows.push([t('custom.window_hint'), null]);
     }
@@ -322,8 +325,9 @@ function renderAnalysis(intervals) {
 }
 
 function renderCustomControls() {
-  const mode = $('customMode').value === 'discount' ? 'discount' : 'rate';
+  const mode = $('customMode').value;
   $('customAmountLabel').textContent = t('custom.' + mode);
+  $('customTaozHint').hidden = mode !== 'taoz_discount';
   $('customStartField').hidden = $('customEndField').hidden = $('customOutsideField').hidden = $('customDays').value === 'always';
   $('customRemove').hidden = !customPlan;
   $('customWindowHint').hidden = $('customDays').value === 'always';

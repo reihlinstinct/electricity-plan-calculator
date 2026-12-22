@@ -140,6 +140,33 @@ check('custom weekend matches the catalog continuous Fri-to-Sat block',
 check('matching Friday and Saturday times are valid because they are 24 hours apart',
   !validateCustomPlan({ ...customFields, days: 'fri-sat', start: '12:00', end: '12:00' }).error);
 
+// Simulate peak, off-peak and a catalog holiday independently of the pricing helper.
+const touFields = { ...customFields, mode: 'taoz_discount', amount: '20', fixed: '3', fixedMode: 'extra' };
+const { summer, winter } = TARIFFS.taoz.seasons;
+const touFee = TARIFFS.taoz.fixed_fee_monthly_pre_vat.total * (1 + TARIFFS.vat_rate);
+const dateSlot = (month, day, hour) => ({ start: new Date(2026, month - 1, day, hour), kwh: 1 });
+const touSample = [dateSlot(9, 21, 17), dateSlot(9, 22, 17), dateSlot(9, 22, 18), dateSlot(12, 4, 17)];
+const customTaoz = fields => rankPlans(touSample, { customPlan: validateCustomPlan(fields) }).find(p => p.kind === 'custom');
+const taozAlways = customTaoz(touFields);
+const expectedTaoz = summer.rates.off_peak + 2 * summer.rates.peak + winter.rates.peak;
+check('TOU percentage uses each measured interval’s regulated seasonal rate without discounting fixed fees',
+  Math.abs(taozAlways.annual - (expectedTaoz * 0.8 * 365 / 3 + (touFee + 3) * 12)) < 1e-8 &&
+  Math.abs(taozAlways.terms.monthlyFixed - (touFee + 3)) < 1e-8 && taozAlways.terms.effectiveRate === null);
+const touWindow = { ...touFields, days: 'all', start: '17:00', end: '18:00', fixedMode: 'total', fixed: '11' };
+const taozWindow = customTaoz(touWindow);
+const inside = expectedTaoz - summer.rates.peak;
+check('TOU window discounts the inside only; default outside tariff is still TOU; total fee is not charged twice',
+  Math.abs(taozWindow.annual - ((inside * 0.8 + summer.rates.peak) * 365 / 3 + 11 * 12)) < 1e-8 &&
+  taozWindow.terms.effectiveOutsideRate === null && taozWindow.terms.monthlyFixed === 11);
+const taozExplicitZero = customTaoz({ ...touWindow, outside: '0' });
+check('TOU supports an explicit zero outside rate rather than treating zero as unset',
+  taozExplicitZero.terms.effectiveOutsideRate === 0 &&
+  Math.abs(taozExplicitZero.annual - (inside * 0.8 * 365 / 3 + 11 * 12)) < 1e-8);
+check('0% TOU discount without supplier fees matches the regulated TOU row',
+  Math.abs(customTaoz({ ...touFields, amount: '0', fixed: '0' }).annual -
+    rankPlans(touSample).find(p => p.kind === 'taoz').annual) < 1e-8);
+check('TOU rejects percentages greater than 100', validateCustomPlan({ ...touFields, amount: '100.01' }).error === 'amount');
+
 // eligibility flags
 const noGas = rankPlans(intervals, { gasCustomer: false });
 check('gas plan excluded by default', !noGas.some(p => p.plan?.requires_gas_customer));
