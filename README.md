@@ -172,6 +172,10 @@ not a conformance audit or a network sandbox. The CI workflow installs the locke
 shared dependencies and browser binaries before running it.
 
 **Compare an unlisted offer:** expand **Custom plan** in the browser calculator.
-Enter the offer's energy rate or percentage discount and its total monthly
-fixed charge, including tax. The regulated energy rate applies outside an
-optional window unless you enter a different outside rate. The plan stays on this page and is not saved or sent anywhere.
+Enter the energy rate or discount and fixed charges including VAT. By default
+we add the regulated fixed charge to any extra supplier fee (enter 0 if there
+is no extra fee). If the quote lists the total fixed charge, select that mode
+and enter the total instead. A window spanning midnight counts toward the day
+it starts. Outside the window, we use the regulated rate unless you enter
+another one. The plan stays in this page unless you choose to print or export
+it; both exports include the terms used in the comparison.

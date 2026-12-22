@@ -123,13 +123,16 @@ same thresholds and wording.
 
 ### Browser-only custom plan
 
-One optional plan uses the same IEC intervals as the catalog. Users choose
-an explicit VAT-inclusive unit rate (NIS/kWh) or a discount against the
-regulated energy rate, enter the total VAT-inclusive fixed monthly fee, and
-can limit the entered price to a local-clock window. Outside the window the
-regulated energy rate applies by default, unless the offer specifies a different unit rate. An overnight window belongs to the day on which
-it starts. The page keeps the plan in memory only; it has no supplier signup
-link. CLI, MCP and canonical supplier data are unaffected.
+One optional plan uses the same IEC intervals as the catalog. The user enters
+an energy rate including VAT or a discount on the regulated rate. The default
+fixed-charge mode adds the regulated monthly fixed charge for the selected
+phase to the entered VAT-inclusive supplier fee. The total-charge mode uses
+only the entered VAT-inclusive amount. Prices may apply to a local-clock
+window; post-midnight intervals belong to the opening day. Outside the window
+we use the regulated rate unless another price is entered. The browser holds
+the plan in memory only. Printable results and Excel explicitly include the
+terms used; there is no automatic persistence, transmission or signup link.
+CLI, MCP and canonical supplier data are unaffected.
 
 ```mermaid
 flowchart LR

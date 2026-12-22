@@ -1830,12 +1830,76 @@ export const I18N = {
       "fr": "Offre personnalisée"
     },
     "custom.terms": {
-      "he": "הזינו מחירים כולל מע״מ. מחוץ לחלון שעות ברירת המחדל היא התעריף המפוקח. המסלול לא נשמר ולא נשלח.",
-      "en": "Enter prices including VAT. By default, the regulated rate applies outside the chosen hours. The plan is not saved or sent.",
-      "ar": "أدخل الأسعار شاملة الضريبة. تُطبّق التعرفة المنظمة افتراضيًا خارج الساعات المختارة. لا تُحفظ الخطة ولا تُرسل.",
-      "ru": "Введите цены с НДС. Вне выбранных часов по умолчанию действует регулируемый тариф. Данные не сохраняются и не отправляются.",
-      "am": "ዋጋዎችን ከግብር ጋር ያስገቡ። ከተመረጠው ሰዓት ውጭ በነባሪ መደበኛው ተመን ይሠራል። ዕቅዱ አይቀመጥም አይላክም።",
-      "fr": "Saisissez les prix TTC. Par défaut, le tarif réglementé s’applique hors des heures choisies. L’offre n’est ni enregistrée ni envoyée."
+      "he": "הזינו מחירים ותשלומים כולל מע״מ. כברירת מחדל, התשלומים הקבועים המפוקחים מתווספים לדמי הספק. אם ההצעה מציינת סכום קבוע כולל, אפשר להזין אותו במקום. המסלול לא נשמר ולא נשלח.",
+      "en": "Use amounts including VAT. The default adds the regulated monthly fixed charge to any supplier fee. If the quote gives a total fixed charge, enter that instead. The plan is not saved or sent.",
+      "ar": "أدخل المبالغ شاملة الضريبة. افتراضيًا تُضاف الرسوم الشهرية الثابتة المنظمة إلى رسوم المزوّد. إذا ذكر العرض إجمالي الرسوم الثابتة فأدخله بدلًا من ذلك. لا تُحفظ الخطة ولا تُرسل.",
+      "ru": "Указывайте суммы с НДС. По умолчанию регулируемая фиксированная плата прибавляется к сбору поставщика. Если в предложении указана общая фиксированная плата, её можно ввести вместо этого. План не сохраняется и не отправляется.",
+      "am": "መጠኖችን ከግብር ጋር ያስገቡ። በነባሪ የተቆጣጠረው ወርሃዊ ቋሚ ክፍያ በአቅራቢው ክፍያ ላይ ይጨመራል። ጠቅላላ ቋሚ ክፍያ ከተሰጠ ያንን ያስገቡ። ዕቅዱ አይቀመጥም አይላክም።",
+      "fr": "Saisissez les montants TTC. Par défaut, les frais fixes réglementés s’ajoutent à ceux du fournisseur. Si l’offre indique le total des frais fixes, saisissez ce total à la place. L’offre n’est ni enregistrée ni envoyée."
+    },
+    "custom.fixed_mode": {
+      "he": "מה כולל התשלום הקבוע?",
+      "en": "What does the fixed charge include?",
+      "ar": "ماذا تشمل الرسوم الثابتة؟",
+      "ru": "Что входит в фиксированную плату?",
+      "am": "ቋሚው ክፍያ ምን ያካትታል?",
+      "fr": "Que comprennent les frais fixes ?"
+    },
+    "custom.fixed_extra": {
+      "he": "דמי ספק בלבד",
+      "en": "Supplier fee only",
+      "ar": "رسوم المزوّد فقط",
+      "ru": "Только сбор поставщика",
+      "am": "የአቅራቢው ክፍያ ብቻ",
+      "fr": "Frais du fournisseur seuls"
+    },
+    "custom.fixed_total_mode": {
+      "he": "סכום כולל תשלומים מפוקחים",
+      "en": "Total incl. regulated fees",
+      "ar": "الإجمالي مع الرسوم المنظمة",
+      "ru": "Итого со сборами",
+      "am": "ጠቅላላ ክፍያ፣ የተቆጣጠረውን ጨምሮ",
+      "fr": "Total avec frais réglementés"
+    },
+    "custom.fixed_total_value": {
+      "he": "סך התשלום הקבוע לחודש (₪, כולל מע״מ)",
+      "en": "Total monthly fixed charge (NIS incl. VAT)",
+      "ar": "إجمالي الرسوم الثابتة شهريًا (شيكل شامل الضريبة)",
+      "ru": "Общая фиксированная плата в месяц (шекели с НДС)",
+      "am": "ጠቅላላ ወርሃዊ ቋሚ ክፍያ (ሸቄል፣ ግብርን ጨምሮ)",
+      "fr": "Total des frais fixes mensuels (NIS TTC)"
+    },
+    "custom.number_hint": {
+      "he": "השתמשו בנקודה עשרונית וללא מפרידי אלפים: למשל 0.635 או 1200.",
+      "en": "Use a decimal point and no thousands separators, for example 0.635 or 1200.",
+      "ar": "استخدم الفاصل العشري بلا فواصل للآلاف، مثل ٠٫٦٣٥ أو ١٢٠٠.",
+      "ru": "Используйте десятичную точку без разделителей тысяч: например, 0.635 или 1200.",
+      "am": "የአስርዮሽ ነጥብ ይጠቀሙ፤ ሺዎችን አይለዩ። ለምሳሌ 0.635 ወይም 1200።",
+      "fr": "Utilisez un point décimal sans séparateur de milliers, par exemple 0.635 ou 1200."
+    },
+    "custom.window_hint": {
+      "he": "חלון שחוצה חצות שייך ליום שבו הוא מתחיל. מחוץ לחלון ברירת המחדל היא התעריף המפוקח.",
+      "en": "A window crossing midnight counts toward the day it starts. Outside the window, the regulated rate applies unless you enter a different one.",
+      "ar": "تُحسب الفترة التي تتجاوز منتصف الليل ضمن يوم بدايتها. خارج الفترة، تُطبّق التعرفة المنظمة ما لم تدخل سعرًا آخر.",
+      "ru": "Интервал через полночь относится ко дню его начала. Вне интервала действует регулируемый тариф, если не указан другой.",
+      "am": "እኩለ ሌሊትን የሚያልፍ ጊዜ በጀመረበት ቀን ይቆጠራል። ከጊዜው ውጭ ሌላ ተመን ካላስገቡ መደበኛው ተመን ይሠራል።",
+      "fr": "Un créneau qui passe minuit compte pour le jour où il commence. Hors créneau, le tarif réglementé s’applique sauf si vous en saisissez un autre."
+    },
+    "custom.still_applied": {
+      "he": "בינתיים ההשוואה עדיין משתמשת במסלול הקודם: {name}.",
+      "en": "The comparison still uses the previous plan: {name}.",
+      "ar": "لا تزال المقارنة تستخدم الخطة السابقة: {name}.",
+      "ru": "Для сравнения пока используется предыдущий план: {name}.",
+      "am": "ንጽጽሩ አሁንም የቀድሞውን ዕቅድ ይጠቀማል፦ {name}።",
+      "fr": "Le comparatif utilise toujours l’offre précédente : {name}."
+    },
+    "custom.outside_effective": {
+      "he": "תעריף בפועל מחוץ לחלון (₪ לקוט״ש)",
+      "en": "Outside-window rate used (NIS/kWh)",
+      "ar": "السعر المطبق خارج الفترة (شيكل/ك.و.س)",
+      "ru": "Тариф вне интервала (шекели/кВт·ч)",
+      "am": "ከጊዜው ውጭ የተጠቀመው ተመን (ሸቄል/ኪ.ዋ.ሰ)",
+      "fr": "Tarif appliqué hors créneau (NIS/kWh)"
     },
     "custom.name": {
       "he": "שם המסלול",
@@ -1982,12 +2046,12 @@ export const I18N = {
       "fr": "Saisissez un prix ou une remise valide entre 0 et 100."
     },
     "custom.error_fixed": {
-      "he": "הזינו תשלום חודשי תקין, או 0 אם אין תשלום.",
-      "en": "Enter a valid monthly fee, or 0 if none applies.",
-      "ar": "أدخل رسمًا شهريًا صالحًا، أو 0 إذا لم يوجد.",
-      "ru": "Введите сумму платы в месяц или 0, если платы нет.",
-      "am": "ትክክለኛ ወርሃዊ ክፍያ ወይም ከሌለ 0 ያስገቡ።",
-      "fr": "Saisissez des frais mensuels valides, ou 0 s’il n’y en a pas."
+      "he": "הזינו תשלום חודשי תקין. אם אין דמי ספק, בחרו דמי ספק בלבד והזינו 0.",
+      "en": "Enter a valid monthly charge. If there is no supplier fee, choose supplier fee only and enter 0.",
+      "ar": "أدخل رسمًا شهريًا صالحًا. إذا لم توجد رسوم للمزوّد، فاختر رسوم المزوّد فقط وأدخل 0.",
+      "ru": "Введите допустимую месячную плату. Если сбора поставщика нет, выберите только сбор поставщика и введите 0.",
+      "am": "ትክክለኛ ወርሃዊ ክፍያ ያስገቡ። የአቅራቢ ክፍያ ከሌለ የአቅራቢ ክፍያ ብቻ ይምረጡ እና 0 ያስገቡ።",
+      "fr": "Saisissez un montant mensuel valide. Sans frais du fournisseur, choisissez « frais du fournisseur seuls » et saisissez 0."
     },
     "custom.error_window": {
       "he": "בחרו שעת התחלה ושעת סיום שונות.",

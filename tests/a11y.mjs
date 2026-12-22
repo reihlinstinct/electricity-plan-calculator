@@ -29,7 +29,11 @@ try {
       await page.click('#customPlanBuilder summary');
       await page.fill('#customName', 'Synthetic custom rate');
       await page.click('#customUse');
-      if (!(await page.locator('#customStatus').textContent())?.trim()) throw new Error('missing validation');
+      if (!(await page.locator('#customStatus').textContent())?.trim() ||
+          await page.locator('#customAmount').getAttribute('aria-invalid') !== 'true' ||
+          !(await page.locator('#customAmount').getAttribute('aria-describedby')).includes('customStatus')) {
+        throw new Error('missing linked validation');
+      }
       await page.fill('#customAmount', '0.51');
       await page.fill('#customFixed', '10');
       await page.click('#customUse');
@@ -39,7 +43,23 @@ try {
         throw new Error('custom comparison missing');
       }
       const customFindings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
+      await page.selectOption('#customMode', 'discount');
+      await page.selectOption('#customDays', 'sun-thu');
+      await page.fill('#customAmount', '٢٥');
+      await page.fill('#customStart', '23:00');
+      await page.click('#customUse');
+      if (!(await page.locator('#customStatus').textContent()).includes('Synthetic custom rate') ||
+          await page.locator('#customEnd').getAttribute('aria-invalid') !== 'true') throw new Error('stale comparison not disclosed');
+      await page.selectOption('#customDays', 'always');
+      if (await page.locator('#customEnd').getAttribute('aria-invalid') !== null) throw new Error('obsolete window error');
+      await page.selectOption('#customDays', 'sun-thu');
+      await page.fill('#customEnd', '07:00');
+      await page.fill('#customOutside', '0.80');
+      await page.click('#customUse');
+      if (!(await page.locator('#customReport').textContent()).includes('23:00')) throw new Error('missing printable terms');
+      const timedFindings = await page.evaluate(tags => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }), TAGS);
       if (failed) throw new Error('custom form made an unexpected request');
+      states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan-overnight', ...summarize(timedFindings) });
       states.push({ engine: report.engine, width: report.width, page: report.page, state: 'custom-plan', ...summarize(customFindings) });
       if (process.env.A11Y_SCREENSHOT && report.engine === 'chromium' && report.page === 1 && report.width === 390) await page.screenshot({ path: process.env.A11Y_SCREENSHOT, fullPage: true });
     } });

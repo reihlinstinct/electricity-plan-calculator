@@ -37,6 +37,28 @@ let lastErrorNoRows = false;
 let customPlan = null;
 let customError = null;
 const customValue = ':custom-plan';
+const customErrorFields = { name: ['customName'], amount: ['customAmount'], fixed: ['customFixed'],
+  window: ['customStart', 'customEnd'], outside: ['customOutside'] };
+const customFieldHelp = { customAmount: 'customExplanation customNumberHint', customFixed: 'customExplanation customNumberHint',
+  customStart: 'customWindowHint', customEnd: 'customWindowHint', customOutside: 'customNumberHint customWindowHint' };
+
+function customTermsRows(p) {
+  if (!p) return [];
+  const { terms } = p;
+  const clock = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+  const rule = { always: 'always', all: 'every_day', 'sun-thu': 'sun_thu', 'fri-sat': 'fri_sat' }[terms.dayRule];
+  const rows = [[t('custom.title'), terms.name],
+    [t('custom.rate'), terms.effectiveRate], [t('custom.fixed_total_value'), terms.monthlyFixed],
+    [t('custom.days'), t('custom.' + rule)]];
+  if (terms.mode === 'discount') rows.push([t('custom.discount'), terms.amount]);
+  if (terms.window) {
+    rows.push([t('custom.start'), clock(terms.window.start)], [t('custom.end'), clock(terms.window.end)],
+      [t('custom.outside_effective'), terms.effectiveOutsideRate]);
+    if (terms.window.start > terms.window.end) rows.push([t('custom.window_hint'), null]);
+  }
+  return rows;
+}
+
 
 // (re)populate the current-plan select in the active language, keeping the
 // chosen plan (by position - labels change with the language)
@@ -156,6 +178,12 @@ function renderAnalysis(intervals) {
       const p = document.createElement('p'); p.appendChild(b); note.appendChild(p);
     }
     $('plansNote').textContent = t('app.plans_note');
+    const manual = $('customReport');
+    const terms = customTermsRows(ranked.find(p => p.kind === 'custom'));
+    manual.hidden = !terms.length;
+    const describe = new Intl.NumberFormat(amountLocale(), { maximumFractionDigits: 8 });
+    manual.textContent = terms.map(([label, value]) => value === null ? label
+      : `${label}: ${typeof value === 'number' ? describe.format(value) : value}`).join(' · ');
 
     // single signup link: the cheapest ranked supplier plan only
     const signupEl = $('signupLink');
@@ -293,19 +321,37 @@ function renderCustomControls() {
   $('customAmountLabel').textContent = t('custom.' + mode);
   $('customStartField').hidden = $('customEndField').hidden = $('customOutsideField').hidden = $('customDays').value === 'always';
   $('customRemove').hidden = !customPlan;
-  $('customStatus').textContent = customError ? t('custom.error_' + customError)
-    : customPlan ? t('custom.applied', { name: customPlan.name }) : '';
+  $('customWindowHint').hidden = $('customDays').value === 'always';
+  const fields = customErrorFields[customError] ?? [];
+  for (const id of Object.values(customErrorFields).flat()) {
+    const el = $(id);
+    const invalid = fields.includes(id);
+    const description = [customFieldHelp[id], invalid ? 'customStatus' : ''].filter(Boolean).join(' ');
+    if (description) el.setAttribute('aria-describedby', description);
+    else el.removeAttribute('aria-describedby');
+    if (invalid) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  }
+  const messages = [];
+  if (customError) messages.push(t('custom.error_' + customError));
+  if (customPlan) messages.push(t(customError ? 'custom.still_applied' : 'custom.applied', { name: customPlan.name }));
+  $('customStatus').textContent = messages.join(' ');
 }
-$('customMode').addEventListener('change', () => { $('customAmount').value = ''; renderCustomControls(); });
-$('customDays').addEventListener('change', renderCustomControls);
+function clearCustomError() { customError = null; renderCustomControls(); }
+$('customMode').addEventListener('change', () => { $('customAmount').value = ''; clearCustomError(); });
+for (const id of ['customDays', 'customFixedMode']) $(id).addEventListener('change', clearCustomError);
+for (const id of Object.values(customErrorFields).flat()) $(id).addEventListener('input', () => {
+  if (customErrorFields[customError]?.includes(id)) clearCustomError();
+});
 $('customUse').addEventListener('click', () => {
   const next = validateCustomPlan({ name: $('customName').value, mode: $('customMode').value,
-    amount: $('customAmount').value, fixed: $('customFixed').value, days: $('customDays').value,
+    amount: $('customAmount').value, fixed: $('customFixed').value, fixedMode: $('customFixedMode').value, days: $('customDays').value,
     start: $('customStart').value, end: $('customEnd').value, outside: $('customOutside').value });
   customError = next.error ?? null;
   if (customError) {
     renderCustomControls();
-    $({ name: 'customName', amount: 'customAmount', fixed: 'customFixed', window: 'customStart', outside: 'customOutside' }[customError]).focus();
+    const field = customError === 'window' && $('customStart').value ? 'customEnd' : customErrorFields[customError][0];
+    $(field).focus();
     return;
   }
   customPlan = next;
@@ -316,7 +362,7 @@ $('customUse').addEventListener('click', () => {
 $('customRemove').addEventListener('click', () => {
   customPlan = customError = null;
   for (const id of ['customName', 'customAmount', 'customFixed', 'customStart', 'customEnd', 'customOutside']) $(id).value = '';
-  $('customMode').value = 'rate'; $('customDays').value = 'always';
+  $('customMode').value = 'rate'; $('customDays').value = 'always'; $('customFixedMode').value = 'extra';
   populatePlanSelect();
   renderCustomControls();
   $('customUse').focus();
@@ -339,6 +385,7 @@ $('exportXlsx').addEventListener('click', () => {
     [t('app.col_annual'), n(lastRanked[0].annual)],
     [t('app.col_saving'), n(lastRanked[0].saving)],
     [t('app.plans_note'), null],
+    ...customTermsRows(lastRanked.find(p => p.kind === 'custom')),
   ];
   const hourlyRows = [[t('export.col_hour'), t('export.col_avg_kwh')],
     ...[...Array(24).keys()].map(h => [`${String(h).padStart(2, '0')}:00`, n(sum.hourlyAvg[h])])];

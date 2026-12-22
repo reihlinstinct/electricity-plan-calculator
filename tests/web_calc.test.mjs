@@ -39,12 +39,23 @@ check('taoz annual = 3185', Math.round(ranked.find(p => p.kind === 'taoz').annua
 check('flat annual = 3774', Math.round(ranked.find(p => p.kind === 'flat').annual) === 3774);
 check('best is taoz on the sample', ranked[0].kind === 'taoz');
 
-const customFields = { name: 'Synthetic plan', mode: 'rate', amount: '0,50', fixed: '10', days: 'always' };
+const customFields = { name: 'Synthetic plan', mode: 'rate', amount: '0,50', fixed: '10', fixedMode: 'total', days: 'always' };
 const manual = validateCustomPlan(customFields);
 const manualResult = rankPlans(intervals, { customPlan: manual }).find(p => p.kind === 'custom');
 check('manual rate: VAT-inclusive annual fixed charge added exactly once',
   Math.abs(manualResult.annual - (sum.total / sum.days * 365 * 0.5 + 120)) < 1e-8);
 check('manual rate: custom entries have no provider signup link', manualResult.plan === undefined);
+const withRegulated = validateCustomPlan({ ...customFields, fixedMode: 'extra' });
+for (const phase of ['single', 'three']) {
+  const result = rankPlans(intervals, { customPlan: withRegulated, phase }).find(p => p.kind === 'custom');
+  const regulatedFee = TARIFFS.regulated.fixed_fees_monthly_pre_vat[phase + '_phase'].total * (1 + TARIFFS.vat_rate);
+  check(`extra fixed fee: ${phase} phase regulated fee plus supplier fee exactly once`,
+    Math.abs(result.annual - (manualResult.annual + 12 * regulatedFee)) < 1e-8 &&
+    Math.abs(result.terms.monthlyFixed - (regulatedFee + 10)) < 1e-8);
+}
+check('Arabic and Persian digits and decimal separator are accepted',
+  validateCustomPlan({ ...customFields, amount: '٠٫٦٣٥', fixed: '۱۲' }).amount === 0.635);
+check('an unambiguous comma decimal remains supported', validateCustomPlan({ ...customFields, amount: '0,635' }).amount === 0.635);
 const sunday = new Date(2026, 10, 1);
 const slot = (day, hour, minute = 0) => ({ start: new Date(2026, 10, 1 + day, hour, minute), kwh: 1 });
 const nightData = [slot(0, 2), slot(0, 22, 59), slot(0, 23), slot(1, 6, 59),
@@ -61,8 +72,10 @@ check('custom window can use a distinct explicit outside price', Math.abs(rankPl
   { customPlan: alternate }).find(p => p.kind === 'custom').annual - 1.3 * 365) < 1e-8);
 for (const [bad, error] of [[{ name: ' ' }, 'name'], [{ amount: '' }, 'amount'],
   [{ amount: '1e3' }, 'amount'], [{ amount: '100.01' }, 'amount'], [{ amount: '-1' }, 'amount'],
-  [{ fixed: '' }, 'fixed'], [{ days: 'all', start: '24:00', end: '00:30' }, 'window'],
-  [{ days: 'all', start: '10:30', end: '10:30' }, 'window']]) {
+  [{ fixed: '' }, 'fixed'], [{ fixed: '1,000' }, 'fixed'], [{ fixed: '١٬٠٠٠' }, 'fixed'],
+  [{ days: 'all', start: '24:00', end: '00:30' }, 'window'],
+  [{ days: 'all', start: '10:30', end: '10:30' }, 'window'],
+  [{ days: 'all', start: '08:00', end: '09:00', outside: '-0.1' }, 'outside']]) {
   check(`manual rejects ${JSON.stringify(bad)}`, validateCustomPlan({ ...customFields, ...bad }).error === error);
 }
 

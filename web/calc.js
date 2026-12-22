@@ -131,9 +131,13 @@ const CUSTOM_DAYS = { all: [0, 1, 2, 3, 4, 5, 6], 'sun-thu': [0, 1, 2, 3, 4], 'f
 const timeMinutes = value => /^[0-2][0-9]:[0-5][0-9]$/.test(value) && value < '24:00'
   ? Number(value.slice(0, 2)) * 60 + Number(value.slice(3)) : null;
 
-export function validateCustomPlan({ name = '', mode, amount, fixed, days, start, end, outside }) {
+export function validateCustomPlan({ name = '', mode, amount, fixed, fixedMode = 'extra', days, start, end, outside }) {
   const money = (text, max) => {
-    const raw = String(text ?? '').trim().replace(',', '.');
+    const input = String(text ?? '').trim().replace(/[٠-٩۰-۹]/g, digit => String(digit.codePointAt(0) & 15));
+    // Reject a comma that could be a thousands separator. Use a dot or Arabic
+    // decimal separator for those values; grouping separators are not accepted.
+    if (/^[1-9][0-9]*,[0-9]{3}$/.test(input)) return null;
+    const raw = input.replace(/[,٫]/, '.');
     return /^\d{1,6}(?:\.\d{1,6})?$/.test(raw) && Number(raw) <= max ? Number(raw) : null;
   };
   name = name.trim();
@@ -142,13 +146,13 @@ export function validateCustomPlan({ name = '', mode, amount, fixed, days, start
   amount = money(amount, 100);
   if (amount === null) return { error: 'amount' };
   fixed = money(fixed, 100000);
-  if (fixed === null) return { error: 'fixed' };
-  if (days === 'always') return { name, mode, amount, fixed, window: null };
+  if (fixed === null || !['extra', 'total'].includes(fixedMode)) return { error: 'fixed' };
+  if (days === 'always') return { name, mode, amount, fixed, fixedMode, dayRule: days, window: null };
   start = timeMinutes(start); end = timeMinutes(end);
   if (!Object.hasOwn(CUSTOM_DAYS, days) || start === null || end === null || start === end) return { error: 'window' };
   const outsidePrice = String(outside ?? '').trim() === '' ? undefined : money(outside, 100);
   if (outsidePrice === null) return { error: 'outside' };
-  return { name, mode, amount, fixed, outsidePrice, window: { days: CUSTOM_DAYS[days], start, end } };
+  return { name, mode, amount, fixed, fixedMode, dayRule: days, outsidePrice, window: { days: CUSTOM_DAYS[days], start, end } };
 }
 
 function customPriceApplies(window, when) {
@@ -190,8 +194,10 @@ export function rankPlans(intervals, opts = {}) {
     const price = custom.mode === 'rate' ? custom.amount : flat * (1 - custom.amount / 100);
     const outside = custom.outsidePrice ?? flat;
     const cost = intervals.reduce((s, i) => s + i.kwh * (customPriceApplies(custom.window, i.start) ? price : outside), 0);
-    const annual = ann(cost) + custom.fixed * 12;
-    out.push({ label: customPlanLabel(custom), kind: 'custom', annual, saving: flatAnnual - annual });
+    const monthlyFixed = custom.fixed + (custom.fixedMode === 'total' ? 0 : iecFixed / 12);
+    const annual = ann(cost) + monthlyFixed * 12;
+    out.push({ label: customPlanLabel(custom), kind: 'custom', annual, saving: flatAnnual - annual,
+      terms: { ...custom, monthlyFixed, effectiveRate: price, effectiveOutsideRate: outside } });
   }
   out.sort((a, b) => a.annual - b.annual);
   return out;
